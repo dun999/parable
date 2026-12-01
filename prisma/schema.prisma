@@ -1,0 +1,135 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Auth (NextAuth adapter) ──────────────────────────────────────────────────
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  totalWasteDivertedKg Float @default(0)
+  generationsUsed      Int   @default(0)
+
+  accounts          Account[]
+  sessions          Session[]
+  measurements      BodyMeasurements[]
+  materialAnalyses  MaterialAnalysis[]
+  costumeDesigns    CostumeDesign[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ─── Core Domain ──────────────────────────────────────────────────────────────
+
+model MaterialAnalysis {
+  id        String   @id @default(cuid())
+  userId    String?
+  sessionId String
+  createdAt DateTime @default(now())
+
+  imageUrls           String[]
+  identifiedMaterials Json     // IdentifiedMaterial[]
+
+  user           User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  costumeDesigns CostumeDesign[]
+}
+
+model BodyMeasurements {
+  id        String   @id @default(cuid())
+  userId    String?
+  sessionId String
+  label     String   @default("me")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  heightCm            Float?
+  chestCm             Float?
+  waistCm             Float?
+  hipsCm              Float?
+  inseamCm            Float?
+  armLengthCm         Float?
+  headCircumferenceCm Float?
+
+  user           User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  costumeDesigns CostumeDesign[]
+}
+
+model CostumeDesign {
+  id        String   @id @default(cuid())
+  userId    String?
+  sessionId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  materialAnalysisId String
+  measurementsId     String
+
+  costumeName       String
+  concept           String   @db.Text
+  components        Json     // CostumeComponent[]
+  assemblySteps     Json     // AssemblyStep[]
+  safetyNotes       Json     // string[]
+  wasteDivertedKg   Float
+  estimatedTimeHours Float
+  difficultyLevel   String   // easy | medium | hard
+
+  renderImageUrl String?
+  patternsData   Json?    // SVG pattern data
+
+  isPublic Boolean @default(false)
+  likes    Int     @default(0)
+
+  user             User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+  materialAnalysis MaterialAnalysis @relation(fields: [materialAnalysisId], references: [id])
+  measurements     BodyMeasurements @relation(fields: [measurementsId], references: [id])
+}
+
+model GlobalStats {
+  id                   String @id @default("singleton")
+  totalWasteDivertedKg Float  @default(0)
+  totalDesignsCreated  Int    @default(0)
+}

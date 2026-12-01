@@ -1,36 +1,118 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🎃 Parable — AI Sustainable Halloween Costume Designer
+
+> Turn your household waste into a Halloween costume with AI.
+
+**[useparable.xyz](https://useparable.xyz)** · Built for [Kiroween 2026](https://kiro.dev) — Frankenstein category
+
+---
+
+## What is Parable?
+
+Parable is an AI-powered platform that transforms recycled household materials into creative, wearable Halloween costumes. Upload photos of your available waste materials, enter your body measurements, and receive a complete costume design — including:
+
+- **Visual render** (DALL-E 3)
+- **Cutting patterns** sized to your measurements
+- **Step-by-step assembly instructions**
+- **Safety recommendations**
+- **Waste diversion impact estimate** (kg kept from landfill)
+
+## The Frankenstein Connection
+
+Parable stitches together multiple AI capabilities into one cohesive platform — just like Frankenstein's monster:
+
+| AI Component | Role |
+|---|---|
+| **GPT-4o Vision** | Identifies materials from uploaded photos |
+| **GPT-4o** | Generates costume concepts, components, and instructions |
+| **DALL-E 3** | Renders the finished costume visually |
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+- Node.js 22+
+- PostgreSQL database
+- OpenAI API key
+
+### Installation
 
 ```bash
+git clone https://github.com/your-org/parable
+cd parable
+npm install
+
+# Set up environment
+cp .env.example .env.local
+# Edit .env.local with your credentials
+
+# Generate Prisma client
+npm run db:generate
+
+# Push schema to database
+npm run db:push
+
+# Start development server
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment Variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+See [`.env.example`](.env.example) for all required variables. The minimum to get started:
 
-## Learn More
+```env
+DATABASE_URL="postgresql://..."
+NEXTAUTH_SECRET="your-secret"
+OPENAI_API_KEY="sk-..."
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Tech Stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Layer | Technology |
+|---|---|
+| Framework | Next.js 14 (App Router, TypeScript) |
+| Styling | Tailwind CSS |
+| Auth | NextAuth.js v5 (GitHub, Google, email magic link) |
+| Database | PostgreSQL + Prisma ORM |
+| Storage | Vercel Blob |
+| AI | OpenAI GPT-4o + DALL-E 3 |
+| Testing | Vitest + Playwright |
+| Deployment | Vercel |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Running Tests
 
-## Deploy on Vercel
+```bash
+# Unit tests
+npm run test
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# Unit tests with coverage
+npm run test:coverage
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# E2e tests (requires running dev server)
+npm run test:e2e
+```
+
+## Kiro Configuration
+
+The `.kiro/` directory contains:
+
+- **`specs/parable.md`** — Full product specification with user stories and acceptance criteria
+- **`steering/project.md`** — Stack and design decisions
+- **`steering/conventions.md`** — Code conventions and patterns
+- **`steering/ai-integration.md`** — AI pipeline guidance
+- **`hooks/`** — On-save, pre-commit, and post-generate hooks
+- **`agents/`** — Costume Designer and Material Analyst agent definitions
+
+## Deployment
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/your-org/parable)
+
+Set the environment variables in Vercel, run `npm run db:push` against your production database, and deploy.
+
+## Contributing
+
+This is an open-source project. PRs welcome — please follow the conventions in `.kiro/steering/conventions.md` and ensure tests pass before submitting.
+
+## License
+
+MIT
