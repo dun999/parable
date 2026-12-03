@@ -4,6 +4,7 @@ import { SessionProvider } from "next-auth/react";
 import { Toaster } from "react-hot-toast";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
+import { LandingOnly } from "@/components/layout/LandingOnly";
 import "./globals.css";
 
 const geist = localFont({
@@ -64,7 +65,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="flex min-h-screen flex-col">
             <Header />
             <main className="flex-1">{children}</main>
-            <Footer />
+            <LandingOnly>
+              <Footer />
+            </LandingOnly>
           </div>
           <Toaster
             position="top-right"

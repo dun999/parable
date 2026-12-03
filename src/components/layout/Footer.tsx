@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { FooterCta } from "./FooterCta";
+import { ArrowRight } from "lucide-react";
 import { Mark } from "./Mark";
+import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { Heading } from "@/components/ui/Heading";
 import { Label } from "@/components/ui/Label";
 
 const COLUMNS: { heading: string; links: { label: string; href: string; external?: boolean }[] }[] = [
@@ -34,10 +36,22 @@ const COLUMNS: { heading: string; links: { label: string; href: string; external
 
 const LINK = "link-underline text-small text-ink-body hover:text-ink";
 
+/** The site footer, shown on the landing page only (see LandingOnly in the root layout). */
 export function Footer() {
   return (
     <footer className="relative isolate overflow-hidden border-t border-line">
-      <FooterCta />
+      {/* closing call to action */}
+      <Container className="pb-20 pt-20 lg:pb-28 lg:pt-32">
+        <Heading level={2}>Make something this weekend.</Heading>
+        <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-xl text-lead-sm text-ink-body lg:text-lead">A costume to wear or a knick-knack for the shelf, from things you already have.</p>
+          <Button asChild>
+            <Link href="/design">
+              Open the workshop <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </Button>
+        </div>
+      </Container>
 
       {/* the link columns sit in the scene's empty night sky */}
       <div className="relative bg-[linear-gradient(180deg,#100e0b_0%,#11111d_30%,#141430_62%,#10150f_100%)]">
