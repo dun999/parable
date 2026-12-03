@@ -4,7 +4,7 @@ import { NIGHT, inkOf } from "../core/ink";
 import { type Pt, clamp, smoothstep } from "../core/math";
 import { Pen } from "../core/pen";
 import { Sheet } from "../core/svg";
-import { HILL, bat, cloud, hill, house, moon, tree } from "./kit";
+import { HILL, bat, cloud, hill, moon } from "./kit";
 
 export const SKY_W = 1600;
 export const SKY_H = 900;
@@ -33,10 +33,6 @@ export function renderHeroSky(): string {
   // far hills
   const far = inkOf("#5d6886");
   hill(pen, (x) => 690 - Math.sin(x * 0.004 + 1) * 40 - Math.sin(x * 0.011) * 16, 0, SKY_W, SKY_H, far, (x, y) => clamp(0.32 - (y - 650) / 600 + (x > 900 ? 0.12 : 0)), 3.6);
-  // a crooked house on the far ridge with one lit window
-  house(pen, [1372, 676], 1);
-  tree(pen, [1240, 676], 150, inkOf("#4a4a5c"), 0.15, 6);
-  tree(pen, [300, 704], 120, inkOf("#4a4a5c"), -0.2, 5);
   // near hills
   const near = inkOf("#47506a");
   hill(pen, (x) => 780 - Math.sin(x * 0.003 + 2.4) * 46 - Math.sin(x * 0.009 + 1) * 14, 0, SKY_W, SKY_H, near, (x, y) => clamp(0.4 - (y - 740) / 300 - Math.abs(x - 1200) / 4000), 3.4);

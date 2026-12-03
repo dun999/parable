@@ -2,7 +2,7 @@
 import { ellipseD, linear, polyD, polyline, quad, quadV, rings, smoothD, tubeLong } from "../core/engrave";
 import { NIGHT, PAPER, inkOf } from "../core/ink";
 import { type Pt, add, clamp, cylinderTone, lerp, lerpPt, qbez, smoothstep } from "../core/math";
-import { bottleCap, burlapLayers, corrugatedEdge, newsprintLayer, plaidLayers, stitches, tape } from "../core/materials";
+import { bottleCap, burlapLayers, corrugatedEdge, newsprintLayer, plaidLayers, tape } from "../core/materials";
 import { Pen } from "../core/pen";
 import { Sheet } from "../core/svg";
 import { bulge, folds, spineShape } from "../parts/shared";
@@ -259,7 +259,7 @@ export function renderPatternSheet(): string {
   return s.render([0, 0, PATTERN_W, PATTERN_H], { title: "A cutting pattern chalked on cardboard" });
 }
 
-// ─── Specimen jars: the three stitched-together models ───────────────────────
+// ─── Specimen jars: the three models ─────────────────────────────────────────
 
 export const JARS_W = 1200;
 export const JARS_H = 560;
@@ -273,15 +273,7 @@ export function renderJars(): string {
   pen.fill(polyD([[20, 500], [1180, 500], [1160, 530], [40, 530]]), "#0f0c0a");
   const centers: Pt[] = [[220, 470], [600, 470], [980, 470]];
   centers.forEach((c, i) => jar(pen, c, i));
-  // stitched thread joining the jars, lid to lid
-  const thread: Pt[] = [];
-  for (let i = 0; i <= 40; i++) {
-    const t = i / 40;
-    thread.push([lerp(250, 950, t), 150 + Math.sin(t * Math.PI * 2) * -26 + Math.sin(t * Math.PI) * 30]);
-  }
-  pen.line(smoothD(thread, false), "#b9473c", 2, 0.95);
-  stitches(pen, thread, PAPER, { style: "cross", gap: 18, size: 5, width: 1.2 });
-  return s.render([0, 0, JARS_W, JARS_H], { title: "Three specimen jars, stitched together" });
+  return s.render([0, 0, JARS_W, JARS_H], { title: "Three specimen jars on a shelf" });
 }
 
 function jar(pen: Pen, base: Pt, kind: number): void {

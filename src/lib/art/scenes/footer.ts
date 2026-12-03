@@ -29,10 +29,17 @@ export function renderFooterScene(): string {
   witchSilhouette(pen, [1420, 318], 0.9);
   for (const [p, sz, f] of [[[1210, 250], 18, 0.2], [[1250, 226], 12, 0.8], [[1560, 290], 16, 0.5], [[820, 210], 14, 0.4]] as [Pt, number, number][]) bat(pen, p, sz, f);
 
-  // far ridge with the house
+  // far ridge with the house. The ridge levels off under the house (its walls span
+  // -38k..34k) and eases back over 40px each side, so the house stands on flat ground.
   const far = inkOf("#58627f");
-  hill(pen, (x) => 540 - Math.sin(x * 0.0032 + 0.6) * 50 - Math.sin(x * 0.009) * 14, 0, FOOTER_W, FOOTER_H, far, (x, y) => clamp(0.3 - (y - 500) / 700 + (Math.abs(x - 1380) < 400 ? 0.12 : 0)), 3.6);
-  house(pen, [1490, 566], 1.25);
+  const houseX = 1490, houseK = 1.25;
+  const farRidge = (x: number) => 540 - Math.sin(x * 0.0032 + 0.6) * 50 - Math.sin(x * 0.009) * 14;
+  const level = farRidge(houseX);
+  const lot: [number, number] = [houseX - 38 * houseK - 6, houseX + 34 * houseK + 6];
+  const flat = (x: number) => smoothstep(lot[0] - 40, lot[0], x) * (1 - smoothstep(lot[1], lot[1] + 40, x));
+  hill(pen, (x) => lerp(farRidge(x), level, flat(x)), 0, FOOTER_W, FOOTER_H, far, (x, y) => clamp(0.3 - (y - 500) / 700 + (Math.abs(x - 1380) < 400 ? 0.12 : 0)), 3.6);
+  // set 2px into the ground so the ridge line never shows under the walls
+  house(pen, [houseX, level + 2], houseK);
   tree(pen, [1640, 552], 170, inkOf("#4a4a5c"), 0.25, 6);
 
   // middle hill with the big old tree
@@ -141,5 +148,4 @@ function witchSilhouette(pen: Pen, c: Pt, k: number): void {
   pen.fill(ellipseD(P(8, -42), 20 * k, 3.4 * k), ink);
   // arms on the broom
   pen.line(polyline([P(10, -20), P(36, 0)]), ink, 3 * k);
-  void lerp;
 }

@@ -95,7 +95,7 @@ export default async function HomePage() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/art/scene/jars.svg"
-            alt="Three specimen jars on a shelf, joined by a stitched red thread: an eye, a pen nib in a coiled tape measure, and a paintbrush."
+            alt="Three specimen jars on a shelf: an eye, a pen nib in a coiled tape measure, and a paintbrush."
             className="aspect-[1200/450] w-full object-cover object-bottom"
             loading="lazy"
             decoding="async"
