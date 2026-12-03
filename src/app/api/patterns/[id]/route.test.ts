@@ -63,7 +63,16 @@ describe("GET /api/patterns/[id]", () => {
 
   it("returns 404 for an unknown design", async () => {
     mocks.findUnique.mockResolvedValue(null);
-    expect((await get("missing")).status).toBe(404);
+    const res = await get("missing");
+    expect(res.status).toBe(404);
+    expect((await res.json()).error).toEqual({ code: "NOT_FOUND", message: "Design not found" });
+  });
+
+  it("answers an id that can't be a design with the same 404, without a lookup", async () => {
+    const res = await get("x".repeat(101));
+    expect(res.status).toBe(404);
+    expect((await res.json()).error.code).toBe("NOT_FOUND");
+    expect(mocks.findUnique).not.toHaveBeenCalled();
   });
 
   it("returns 500 when the database fails", async () => {
@@ -71,6 +80,8 @@ describe("GET /api/patterns/[id]", () => {
     mocks.findUnique.mockRejectedValue(new Error("db down"));
     const res = await get("d5");
     expect(res.status).toBe(500);
-    expect(await res.text()).not.toContain("db down");
+    const body = await res.json();
+    expect(body.error.code).toBe("PATTERN_FAILED");
+    expect(JSON.stringify(body)).not.toContain("db down");
   });
 });

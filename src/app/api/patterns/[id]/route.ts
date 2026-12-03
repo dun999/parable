@@ -1,7 +1,8 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { patternFileName, patternSheetHtml } from "@/lib/patternSheet";
-import type { CostumeDesignResponse } from "@/lib/types";
+import { DesignIdSchema } from "@/lib/schemas";
+import type { ApiResponse, CostumeDesignResponse } from "@/lib/types";
 
 // Printable HTML cutting sheet for a saved design (the AI's original components).
 // Remixed looks use POST /api/patterns instead.
@@ -15,13 +16,17 @@ function parseList<T>(json: string): T[] {
   }
 }
 
+const notFound = () => NextResponse.json<ApiResponse<never>>({ error: { code: "NOT_FOUND", message: "Design not found" } }, { status: 404 });
+
 export async function GET(
   _req: NextRequest,
   { params }: { params: { id: string } }
-) {
+): Promise<NextResponse> {
   try {
+    const id = DesignIdSchema.safeParse(params.id);
+    if (!id.success) return notFound();
     const design = await db.costumeDesign.findUnique({
-      where: { id: params.id },
+      where: { id: id.data },
       select: {
         kind: true,
         costumeName: true,
@@ -32,9 +37,7 @@ export async function GET(
       },
     });
 
-    if (!design) {
-      return new NextResponse("Design not found", { status: 404 });
-    }
+    if (!design) return notFound();
 
     const html = patternSheetHtml({
       kind: design.kind === "knickknack" ? "knickknack" : "costume",
@@ -55,6 +58,9 @@ export async function GET(
     });
   } catch (err) {
     console.error("Pattern generation error:", err);
-    return new NextResponse("Failed to generate pattern", { status: 500 });
+    return NextResponse.json<ApiResponse<never>>(
+      { error: { code: "PATTERN_FAILED", message: "Could not build the cutting sheet. Please try again." } },
+      { status: 500 }
+    );
   }
 }
