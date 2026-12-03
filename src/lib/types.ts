@@ -1,7 +1,7 @@
 import type { IdentifiedMaterial } from "./ai/materialAnalysis";
-import type { CostumeDesignResponse } from "./ai/costumeGeneration";
+import type { CostumeDesignResponse, DesignResponse } from "./ai/costumeGeneration";
 
-export type { IdentifiedMaterial, CostumeDesignResponse };
+export type { IdentifiedMaterial, CostumeDesignResponse, DesignResponse };
 
 export interface MeasurementsInput {
   label?: string;

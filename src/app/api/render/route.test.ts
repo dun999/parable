@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { PRESET_BY_ID } from "@/lib/costume/catalog";
+import { PRESET_BY_ID as KNICKKNACKS } from "@/lib/knickknack/catalog";
 import { RenderUnavailableError } from "@/lib/ai/lookRender";
 import { resetRateLimits } from "@/lib/rateLimit";
 import { POST } from "./route";
@@ -54,7 +55,7 @@ describe("POST /api/render", () => {
     const res = await post({ look, sessionId: "s1", designId: "d1" });
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ data: { imageUrl: "data:image/webp;base64,AA==", remaining: 2 } });
-    expect(mocks.renderLook).toHaveBeenCalledWith(look, "Stored Name");
+    expect(mocks.renderLook).toHaveBeenCalledWith(look, "Stored Name", "costume");
     expect(mocks.update).toHaveBeenCalledWith({
       where: { id: "d1" },
       data: { renderImageUrl: "data:image/webp;base64,AA==", customizationJson: JSON.stringify(look) },
@@ -65,7 +66,7 @@ describe("POST /api/render", () => {
     mocks.findUnique.mockResolvedValue({ id: "d2", costumeName: "Theirs", userId: "u9", sessionId: "other" });
     const res = await post({ look, sessionId: "s1", designId: "d2" });
     expect(res.status).toBe(200);
-    expect(mocks.renderLook).toHaveBeenCalledWith(look, "a homemade Halloween costume");
+    expect(mocks.renderLook).toHaveBeenCalledWith(look, "a homemade Halloween costume", "costume");
     expect(mocks.update).not.toHaveBeenCalled();
   });
 
@@ -90,5 +91,38 @@ describe("POST /api/render", () => {
     const res = await post({ look, sessionId: "s1" });
     expect(res.status).toBe(502);
     expect(JSON.stringify(await res.json())).not.toContain("secret detail");
+  });
+});
+
+describe("POST /api/render for knick-knacks", () => {
+  const kk = KNICKKNACKS.pumpkin.look;
+
+  beforeEach(() => {
+    resetRateLimits();
+    vi.clearAllMocks();
+    mocks.auth.mockResolvedValue(null);
+    mocks.renderLook.mockResolvedValue({ imageUrl: "data:image/webp;base64,AA==", model: "m", cost: 0.009 });
+  });
+
+  it("paints a knick-knack look with the knick-knack prompt", async () => {
+    const res = await post({ kind: "knickknack", look: kk, sessionId: "s1" });
+    expect(res.status).toBe(200);
+    expect(mocks.renderLook).toHaveBeenCalledWith(kk, "a homemade Halloween decoration", "knickknack");
+  });
+
+  it("validates the look against its kind", async () => {
+    expect((await post({ look: kk, sessionId: "s1" })).status).toBe(400);
+    expect((await post({ kind: "knickknack", look, sessionId: "s1" })).status).toBe(400);
+    expect(mocks.renderLook).not.toHaveBeenCalled();
+  });
+
+  it("saves on an owned knick-knack design but never on a design of the other kind", async () => {
+    mocks.findUnique.mockResolvedValueOnce({ id: "k1", costumeName: "Grinning Gourd", userId: null, sessionId: "s1", kind: "knickknack" });
+    await post({ kind: "knickknack", look: kk, sessionId: "s1", designId: "k1" });
+    expect(mocks.renderLook).toHaveBeenLastCalledWith(kk, "Grinning Gourd", "knickknack");
+    expect(mocks.update).toHaveBeenCalledTimes(1);
+    mocks.findUnique.mockResolvedValueOnce({ id: "d1", costumeName: "A Costume", userId: null, sessionId: "s1", kind: "costume" });
+    await post({ kind: "knickknack", look: kk, sessionId: "s1", designId: "d1" });
+    expect(mocks.update).toHaveBeenCalledTimes(1);
   });
 });

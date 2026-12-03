@@ -23,6 +23,7 @@ export async function GET(
     const design = await db.costumeDesign.findUnique({
       where: { id: params.id },
       select: {
+        kind: true,
         costumeName: true,
         componentsJson: true,
         assemblyStepsJson: true,
@@ -36,6 +37,7 @@ export async function GET(
     }
 
     const html = patternSheetHtml({
+      kind: design.kind === "knickknack" ? "knickknack" : "costume",
       costumeName: design.costumeName,
       components: parseList<CostumeDesignResponse["components"][number]>(design.componentsJson),
       assemblySteps: parseList<CostumeDesignResponse["assemblySteps"][number]>(design.assemblyStepsJson),

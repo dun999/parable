@@ -1,10 +1,18 @@
 import { z } from "zod";
 import { chatFor } from "./client";
-import { COSTUME_GENERATION_SYSTEM_PROMPT, buildCostumeGenerationPrompt } from "./prompts";
+import {
+  COSTUME_GENERATION_SYSTEM_PROMPT,
+  KNICKKNACK_GENERATION_SYSTEM_PROMPT,
+  buildCostumeGenerationPrompt,
+  buildKnickknackGenerationPrompt,
+} from "./prompts";
 import { stripFences, type IdentifiedMaterial } from "./materialAnalysis";
 import type { MeasurementsInput } from "@/lib/types";
 import { type CostumeLook, SLOTS } from "@/lib/costume/catalog";
 import { inferLook, lookFromModel } from "@/lib/costume/look";
+import type { KnickknackLook, KnickknackSize } from "@/lib/knickknack/catalog";
+import type { AnyLook } from "@/lib/make/catalog";
+import { inferKnickknackLook, knickknackLookFromModel, placeLabel, resolveSize, withLedRule } from "@/lib/knickknack/look";
 
 // ─── Zod schemas ─────────────────────────────────────────────────────────────
 // Numbers are coerced because cheaper models sometimes quote them ("2", "1.5").
@@ -40,6 +48,12 @@ export type CostumeDesignResponse = z.infer<typeof CostumeDesignResponseSchema> 
   /** The parts and colors used for the live preview. Always set by generateCostume. */
   look?: CostumeLook;
 };
+
+/** A knick-knack design: the same shape, with a knick-knack look. */
+export type KnickknackDesignResponse = z.infer<typeof CostumeDesignResponseSchema> & { look: KnickknackLook };
+
+/** A design of either kind, as the generate route returns it. */
+export type DesignResponse = z.infer<typeof CostumeDesignResponseSchema> & { look: AnyLook };
 export type CostumeComponent = z.infer<typeof CostumeComponentSchema>;
 export type AssemblyStep = z.infer<typeof AssemblyStepSchema>;
 
@@ -65,23 +79,37 @@ function formatMeasurements(m: MeasurementsInput): string {
   return parts.length ? parts.join(", ") : "No measurements provided — design for average adult";
 }
 
+function formatSize(size: KnickknackSize): string {
+  const { heightCm, widthCm } = resolveSize(size);
+  return `About ${heightCm} cm tall and ${widthCm} cm wide, for a ${placeLabel(size)}.`;
+}
+
 interface GenerationResult {
   design: CostumeDesignResponse & { look: CostumeLook };
   tokensUsed: number;
   model: string;
 }
 
-export async function generateCostume(
-  materials: IdentifiedMaterial[],
-  measurements: MeasurementsInput,
-  preferences?: string
-): Promise<GenerationResult> {
+interface Draft {
+  data: z.infer<typeof CostumeDesignResponseSchema>;
+  parsed: unknown;
+  tokensUsed: number;
+  model: string;
+  provider: string;
+}
+
+/** Knick-knack answers name the piece `name`; both kinds are stored as `costumeName`. */
+function normaliseName(v: unknown): unknown {
+  if (v && typeof v === "object" && !("costumeName" in v) && "name" in v) return { ...v, costumeName: (v as { name: unknown }).name };
+  return v;
+}
+
+/** Ask the text model for a design, with one follow-up if the answer doesn't validate. */
+async function draftDesign(system: string, prompt: string, label: string): Promise<Draft> {
   // OpenRouter (DeepSeek V4.1 Flash by default), else Boundless, else OpenAI
   const { client, model, provider } = chatFor("text");
-
-  const prompt = buildCostumeGenerationPrompt(formatMaterials(materials), formatMeasurements(measurements), preferences);
   const messages: { role: "system" | "user" | "assistant"; content: string }[] = [
-    { role: "system", content: COSTUME_GENERATION_SYSTEM_PROMPT },
+    { role: "system", content: system },
     { role: "user", content: prompt },
   ];
 
@@ -104,7 +132,7 @@ export async function generateCostume(
     const content = choice?.message?.content ?? "";
     tokensUsed += response.usage?.total_tokens ?? 0;
     try {
-      parsed = JSON.parse(stripFences(content));
+      parsed = normaliseName(JSON.parse(stripFences(content)));
       validated = CostumeDesignResponseSchema.safeParse(parsed);
     } catch {
       parsed = null;
@@ -112,7 +140,7 @@ export async function generateCostume(
     }
     if (!validated?.success) {
       console.error(
-        `Costume generation attempt ${attempt + 1} unusable (finish: ${choice?.finish_reason ?? "?"}, ${content.length} chars):`,
+        `${label} generation attempt ${attempt + 1} unusable (finish: ${choice?.finish_reason ?? "?"}, ${content.length} chars):`,
         validated ? validated.error.flatten().fieldErrors : "not JSON"
       );
       if (content) messages.push({ role: "assistant", content: content.slice(0, 12000) });
@@ -124,14 +152,41 @@ export async function generateCostume(
   }
 
   if (!validated?.success) {
-    throw new Error("AI response did not match expected costume design schema");
+    throw new Error(`AI response did not match expected ${label.toLowerCase()} design schema`);
   }
+  return { data: validated.data, parsed, tokensUsed, model, provider };
+}
+
+const rawLookOf = (parsed: unknown): unknown => (parsed && typeof parsed === "object" ? (parsed as { look?: unknown }).look : undefined);
+
+export async function generateCostume(
+  materials: IdentifiedMaterial[],
+  measurements: MeasurementsInput,
+  preferences?: string
+): Promise<GenerationResult> {
+  const prompt = buildCostumeGenerationPrompt(formatMaterials(materials), formatMeasurements(measurements), preferences);
+  const { data, parsed, tokensUsed, model, provider } = await draftDesign(COSTUME_GENERATION_SYSTEM_PROMPT, prompt, "Costume");
 
   // The preview look: the model's own picks where valid, keyword inference for the rest.
-  const inferred = inferLook(validated.data.components, materials, validated.data.costumeName);
-  const rawLook = parsed && typeof parsed === "object" ? (parsed as { look?: unknown }).look : undefined;
-  const { look, slotsFromModel } = lookFromModel(rawLook, inferred);
+  const inferred = inferLook(data.components, materials, data.costumeName);
+  const { look, slotsFromModel } = lookFromModel(rawLookOf(parsed), inferred);
   console.info(`Generation: ${provider}/${model}, ${tokensUsed} tokens, look ${slotsFromModel}/${SLOTS.length} slots from the model`);
 
-  return { design: { ...validated.data, look }, tokensUsed, model };
+  return { design: { ...data, look }, tokensUsed, model };
+}
+
+export async function generateKnickknack(
+  materials: IdentifiedMaterial[],
+  size: KnickknackSize,
+  preferences?: string
+): Promise<{ design: KnickknackDesignResponse; tokensUsed: number; model: string }> {
+  const prompt = buildKnickknackGenerationPrompt(formatMaterials(materials), formatSize(size), preferences);
+  const { data, parsed, tokensUsed, model, provider } = await draftDesign(KNICKKNACK_GENERATION_SYSTEM_PROMPT, prompt, "Knick-knack");
+
+  const inferred = inferKnickknackLook(data.components, materials, `${data.costumeName} ${preferences ?? ""}`);
+  const { look, slotsFromModel } = knickknackLookFromModel(rawLookOf(parsed), inferred);
+  console.info(`Knick-knack generation: ${provider}/${model}, ${tokensUsed} tokens, look ${slotsFromModel}/4 slots from the model`);
+
+  // Whatever the model wrote, the battery-light rule leads the safety notes.
+  return { design: { ...data, safetyNotes: withLedRule(data.safetyNotes), look }, tokensUsed, model };
 }

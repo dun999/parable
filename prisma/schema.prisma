@@ -99,6 +99,7 @@ model BodyMeasurements {
   costumeDesigns CostumeDesign[]
 }
 
+/// A saved design of either kind. The table keeps its original name; `kind` says which.
 model CostumeDesign {
   id        String   @id @default(cuid())
   userId    String?
@@ -106,8 +107,14 @@ model CostumeDesign {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  /// "costume" or "knickknack". Rows made before knick-knacks are costumes.
+  kind String @default("costume")
+
   materialAnalysisId String
-  measurementsId     String
+  /// Body measurements; knick-knacks have none.
+  measurementsId     String?
+  /// Knick-knack size and place, JSON ({ preset, heightCm?, widthCm?, place }). Null for costumes.
+  sizeJson           String?
 
   costumeName        String
   concept            String
@@ -128,7 +135,7 @@ model CostumeDesign {
 
   user             User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
   materialAnalysis MaterialAnalysis @relation(fields: [materialAnalysisId], references: [id])
-  measurements     BodyMeasurements @relation(fields: [measurementsId], references: [id])
+  measurements     BodyMeasurements? @relation(fields: [measurementsId], references: [id])
 }
 
 model GlobalStats {

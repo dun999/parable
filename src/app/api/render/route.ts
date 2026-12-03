@@ -2,18 +2,24 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { LookSchema } from "@/lib/costume/look";
 import { RenderUnavailableError, renderLook } from "@/lib/ai/lookRender";
+import { parseLook } from "@/lib/make/design";
+import { MakeKindSchema } from "@/lib/make/kind";
 import { clientKey, rateLimit } from "@/lib/rateLimit";
 import { SessionIdSchema } from "@/lib/schemas";
 import type { ApiResponse } from "@/lib/types";
 
 const RenderRequestSchema = z.object({
-  look: LookSchema,
+  /** Costume (default) or knick-knack; the look is validated against that kind's catalog. */
+  kind: MakeKindSchema,
+  look: z.unknown(),
   sessionId: SessionIdSchema,
   /** When set and owned by the caller, the image is saved on the design. */
   designId: z.string().min(1).max(100).optional(),
 });
+
+/** Used when there is no saved design to take the name from. */
+const DEFAULT_NAME = { costume: "a homemade Halloween costume", knickknack: "a homemade Halloween decoration" } as const;
 
 /** Renders per window: anonymous sessions get a few, signed-in users more. */
 const LIMITS = { anon: 3, user: 12, windowMs: 60 * 60_000 };
@@ -27,13 +33,14 @@ export async function POST(req: NextRequest): Promise<NextResponse<ApiResponse<R
   try {
     const body: unknown = await req.json().catch(() => null);
     const parsed = RenderRequestSchema.safeParse(body);
-    if (!parsed.success) {
+    const look = parsed.success ? parseLook(parsed.data.kind, parsed.data.look) : null;
+    if (!parsed.success || !look) {
       return NextResponse.json(
-        { error: { code: "VALIDATION_ERROR", message: "Invalid request", details: parsed.error.flatten() } },
+        { error: { code: "VALIDATION_ERROR", message: "Invalid request", details: parsed.success ? { look: ["Invalid look for this kind"] } : parsed.error.flatten() } },
         { status: 400 }
       );
     }
-    const { look, sessionId, designId } = parsed.data;
+    const { kind, sessionId, designId } = parsed.data;
     const session = await auth();
     const userId = session?.user?.id ?? null;
 
@@ -58,20 +65,21 @@ export async function POST(req: NextRequest): Promise<NextResponse<ApiResponse<R
     }
 
     // The design's name comes from our own database, never from the request body.
-    let costumeName = "a homemade Halloween costume";
+    let costumeName: string = DEFAULT_NAME[kind];
     let ownedDesignId: string | null = null;
     if (designId) {
       const design = await db.costumeDesign.findUnique({
         where: { id: designId },
-        select: { id: true, costumeName: true, userId: true, sessionId: true },
+        select: { id: true, costumeName: true, userId: true, sessionId: true, kind: true },
       });
-      if (design && ((userId && design.userId === userId) || design.sessionId === sessionId)) {
+      const sameKind = (design?.kind ?? "costume") === kind;
+      if (design && sameKind && ((userId && design.userId === userId) || design.sessionId === sessionId)) {
         costumeName = design.costumeName;
         ownedDesignId = design.id;
       }
     }
 
-    const imageUrl = (await renderLook(look, costumeName)).imageUrl;
+    const imageUrl = (await renderLook(look, costumeName, kind)).imageUrl;
 
     if (ownedDesignId) {
       await db.costumeDesign.update({

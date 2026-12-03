@@ -1,34 +1,44 @@
 /** Server-side renderers that turn catalog ids into engraved SVG documents. */
-import { type CostumeLook, DRAW_ORDER, NONE, PART_BY_ID, type Slot } from "@/lib/costume/catalog";
+import { type CostumeLook, DRAW_ORDER, NONE, PART_BY_ID } from "@/lib/costume/catalog";
+import * as kk from "@/lib/knickknack/catalog";
 import { slotInk } from "./core/ink";
 import { Pen } from "./core/pen";
 import { Sheet } from "./core/svg";
 import { FIG_H, FIG_W, type PartDraw } from "./figure/anchors";
 import { drawBase } from "./figure/base";
+import { KK_H, KK_PART_DRAW, KK_W, drawPlinth } from "./knickknack";
 import { PART_DRAW } from "./parts";
 
-function drawPartInto(sheet: Sheet, partId: string, slot: Slot): boolean {
-  const def = PART_BY_ID[partId];
-  const draw: PartDraw | undefined = PART_DRAW[partId];
-  if (!def || !draw) return false;
+/** Catalog entry and draw function for a costume or knick-knack part id. */
+function partOf(partId: string): { slot: string; name: string; defaults: { main: string; trim: string }; draw: PartDraw; canvas: [number, number] } | null {
+  const c = PART_BY_ID[partId];
+  if (c && PART_DRAW[partId]) return { ...c, draw: PART_DRAW[partId]!, canvas: [FIG_W, FIG_H] };
+  const k = kk.PART_BY_ID[partId];
+  if (k && KK_PART_DRAW[partId]) return { ...k, draw: KK_PART_DRAW[partId]!, canvas: [KK_W, KK_H] };
+  return null;
+}
+
+function drawPartInto(sheet: Sheet, partId: string, slot: string): boolean {
+  const part = partOf(partId);
+  if (!part) return false;
   const pen = new Pen(sheet, partId);
   sheet.begin({ data: { slot, part: partId } });
-  draw({
+  part.draw({
     pen,
-    main: slotInk(slot, "main", def.defaults.main),
-    trim: slotInk(slot, "trim", def.defaults.trim),
+    main: slotInk(slot, "main", part.defaults.main),
+    trim: slotInk(slot, "trim", part.defaults.trim),
   });
   sheet.end();
   return true;
 }
 
-/** One part alone on the figure canvas (transparent background). */
+/** One part alone on its canvas (transparent background). */
 export function renderPartSvg(partId: string): string | null {
-  const def = PART_BY_ID[partId];
-  if (!def) return null;
+  const part = partOf(partId);
+  if (!part) return null;
   const sheet = new Sheet(`p${partId.replace(/[^a-z0-9]/gi, "")}`);
-  if (!drawPartInto(sheet, partId, def.slot)) return null;
-  return sheet.render([0, 0, FIG_W, FIG_H], { title: def.name });
+  if (!drawPartInto(sheet, partId, part.slot)) return null;
+  return sheet.render([0, 0, part.canvas[0], part.canvas[1]], { title: part.name });
 }
 
 /** The miniature's jar-lid base on its own. */
@@ -38,19 +48,50 @@ export function renderBaseSvg(): string {
   return sheet.render([0, 0, FIG_W, FIG_H]);
 }
 
-/** A complete figure: base, then parts in draw order. */
-export function renderFigureSvg(id: string, look: CostumeLook, o: { title?: string; base?: boolean } = {}): string {
-  const sheet = new Sheet(`f${id.replace(/[^a-z0-9]/gi, "")}`);
-  if (o.base !== false) drawBase(new Pen(sheet, "base"));
+/** The knick-knack's plinth on its own, on the shelf canvas. */
+export function renderPlinthSvg(): string {
+  const sheet = new Sheet("plinth");
+  drawPlinth(new Pen(sheet, "plinth"));
+  return sheet.render([0, 0, KK_W, KK_H]);
+}
+
+interface AnyLook {
+  parts: Record<string, string>;
+  colors: Record<string, { main: string; trim: string }>;
+}
+
+function renderLookSvg(
+  sheet: Sheet,
+  look: AnyLook,
+  order: readonly string[],
+  canvas: [number, number],
+  base: (() => void) | null,
+  title?: string,
+): string {
+  base?.();
   const style: string[] = [];
-  for (const slot of DRAW_ORDER) {
+  for (const slot of order) {
     const pid = look.parts[slot];
     if (!pid || pid === NONE) continue;
     const col = look.colors[slot];
     if (col) style.push(`--${slot}-main:${col.main};--${slot}-trim:${col.trim}`);
     drawPartInto(sheet, pid, slot);
   }
-  const svg = sheet.render([0, 0, FIG_W, FIG_H], { title: o.title });
+  const svg = sheet.render([0, 0, canvas[0], canvas[1]], { title });
   // Bake the look's colors into the root so <img> rendering uses them.
   return style.length ? svg.replace("<svg ", `<svg style="${style.join(";")}" `) : svg;
+}
+
+/** A complete figure: base, then parts in draw order. */
+export function renderFigureSvg(id: string, look: CostumeLook, o: { title?: string; base?: boolean } = {}): string {
+  const sheet = new Sheet(`f${id.replace(/[^a-z0-9]/gi, "")}`);
+  const base = o.base !== false ? () => drawBase(new Pen(sheet, "base")) : null;
+  return renderLookSvg(sheet, look, DRAW_ORDER, [FIG_W, FIG_H], base, o.title);
+}
+
+/** A complete knick-knack: plinth, then parts in draw order. */
+export function renderKnickknackSvg(id: string, look: kk.KnickknackLook, o: { title?: string; base?: boolean } = {}): string {
+  const sheet = new Sheet(`k${id.replace(/[^a-z0-9]/gi, "")}`);
+  const base = o.base !== false ? () => drawPlinth(new Pen(sheet, "plinth")) : null;
+  return renderLookSvg(sheet, look, kk.DRAW_ORDER, [KK_W, KK_H], base, o.title);
 }

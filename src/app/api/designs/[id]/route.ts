@@ -2,12 +2,18 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { LookSchema } from "@/lib/costume/look";
+import { inferLook } from "@/lib/costume/look";
+import { DEFAULT_SIZE, type KnickknackSize } from "@/lib/knickknack/catalog";
+import { KnickknackSizeSchema, inferKnickknackLook } from "@/lib/knickknack/look";
+import type { AnyLook } from "@/lib/make/catalog";
+import { parseLook } from "@/lib/make/design";
+import { type MakeKind, MakeKindSchema, isMakeKind } from "@/lib/make/kind";
 import { SessionIdSchema } from "@/lib/schemas";
-import type { ApiResponse } from "@/lib/types";
+import type { ApiResponse, MeasurementsInput } from "@/lib/types";
 
 const SaveLookSchema = z.object({
-  look: LookSchema,
+  kind: MakeKindSchema,
+  look: z.unknown(),
   sessionId: SessionIdSchema,
 });
 
@@ -15,6 +21,8 @@ interface SaveResult {
   id: string;
   updatedAt: string;
 }
+
+const notFound = () => NextResponse.json({ error: { code: "NOT_FOUND", message: "Design not found" } }, { status: 404 });
 
 /** Save the customised look on a design. Only its owner (user or browser session) may. */
 export async function PATCH(
@@ -24,24 +32,27 @@ export async function PATCH(
   try {
     const body: unknown = await req.json().catch(() => null);
     const parsed = SaveLookSchema.safeParse(body);
-    if (!parsed.success) {
+    // The look is checked against its own kind's catalog before the database is touched.
+    const look = parsed.success ? parseLook(parsed.data.kind, parsed.data.look) : null;
+    if (!parsed.success || !look) {
       return NextResponse.json(
-        { error: { code: "VALIDATION_ERROR", message: "Invalid request", details: parsed.error.flatten() } },
+        { error: { code: "VALIDATION_ERROR", message: "Invalid request", details: parsed.success ? { look: ["Invalid look for this kind"] } : parsed.error.flatten() } },
         { status: 400 }
       );
     }
-    const { look, sessionId } = parsed.data;
+    const { kind, sessionId } = parsed.data;
     const session = await auth();
     const userId = session?.user?.id ?? null;
 
     const design = await db.costumeDesign.findUnique({
       where: { id: params.id },
-      select: { id: true, userId: true, sessionId: true },
+      select: { id: true, userId: true, sessionId: true, kind: true },
     });
     // Same answer for "missing" and "not yours", so ids can't be probed.
     const owns = !!design && ((userId !== null && design.userId === userId) || design.sessionId === sessionId);
-    if (!design || !owns) {
-      return NextResponse.json({ error: { code: "NOT_FOUND", message: "Design not found" } }, { status: 404 });
+    if (!design || !owns) return notFound();
+    if ((design.kind ?? "costume") !== kind) {
+      return NextResponse.json({ error: { code: "VALIDATION_ERROR", message: "That look belongs to a different kind of design" } }, { status: 400 });
     }
 
     const saved = await db.costumeDesign.update({
@@ -56,5 +67,91 @@ export async function PATCH(
       { error: { code: "SAVE_FAILED", message: "Couldn't save your changes. They're still here; we'll try again." } },
       { status: 500 }
     );
+  }
+}
+
+export interface SavedDesign {
+  id: string;
+  kind: MakeKind;
+  name: string;
+  concept: string;
+  components: { name: string; material: string; dimensions: string; cuttingInstructions: string; quantity: number }[];
+  assemblySteps: { stepNumber: number; title: string; description: string; tips?: string[] }[];
+  safetyNotes: string[];
+  wasteDivertedKg: number;
+  estimatedTimeHours: number;
+  difficultyLevel: string;
+  renderImageUrl: string | null;
+  look: AnyLook;
+  measurements: MeasurementsInput;
+  size: KnickknackSize;
+  /** The caller may keep editing (autosave). Public designs open read-only for everyone else. */
+  owned: boolean;
+}
+
+function parseJson(json: string | null | undefined): unknown {
+  if (!json) return null;
+  try {
+    return JSON.parse(json) as unknown;
+  } catch {
+    return null;
+  }
+}
+
+const list = <T,>(v: unknown, keep: (x: unknown) => boolean): T[] => (Array.isArray(v) ? (v.filter(keep) as T[]) : []);
+const isObj = (x: unknown) => !!x && typeof x === "object";
+
+/** Open a saved design: its owner (user or browser session) or anyone when it's public. */
+export async function GET(req: NextRequest, { params }: { params: { id: string } }): Promise<NextResponse<ApiResponse<SavedDesign>>> {
+  try {
+    const sessionId = SessionIdSchema.safeParse(req.nextUrl.searchParams.get("sessionId")).data ?? null;
+    const session = await auth();
+    const userId = session?.user?.id ?? null;
+    const d = await db.costumeDesign.findUnique({
+      where: { id: params.id },
+      include: { measurements: true, materialAnalysis: { select: { identifiedMaterialsJson: true } } },
+    });
+    const owns = !!d && ((userId !== null && d.userId === userId) || (sessionId !== null && d.sessionId === sessionId));
+    if (!d || (!owns && !d.isPublic)) return notFound();
+
+    const kind: MakeKind = isMakeKind(d.kind) ? d.kind : "costume";
+    const components = list<SavedDesign["components"][number]>(parseJson(d.componentsJson), isObj);
+    const materials = list<{ name: string; color: string[] }>(parseJson(d.materialAnalysis?.identifiedMaterialsJson), (m) => isObj(m) && typeof (m as { name?: unknown }).name === "string" && Array.isArray((m as { color?: unknown }).color));
+    // Designs made before the studio have no saved look: rebuild one from the parts list.
+    const look =
+      parseLook(kind, parseJson(d.customizationJson)) ??
+      (kind === "knickknack" ? inferKnickknackLook(components, materials, d.costumeName) : inferLook(components, materials, d.costumeName));
+    const size = KnickknackSizeSchema.safeParse(parseJson(d.sizeJson)).data ?? DEFAULT_SIZE;
+    const m = d.measurements;
+    const measurements: MeasurementsInput = m
+      ? Object.fromEntries(
+          (["heightCm", "chestCm", "waistCm", "hipsCm", "inseamCm", "armLengthCm", "headCircumferenceCm"] as const)
+            .filter((k) => typeof m[k] === "number")
+            .map((k) => [k, m[k] as number]),
+        )
+      : {};
+
+    return NextResponse.json({
+      data: {
+        id: d.id,
+        kind,
+        name: d.costumeName,
+        concept: d.concept,
+        components,
+        assemblySteps: list(parseJson(d.assemblyStepsJson), isObj),
+        safetyNotes: list<string>(parseJson(d.safetyNotesJson), (n) => typeof n === "string"),
+        wasteDivertedKg: d.wasteDivertedKg,
+        estimatedTimeHours: d.estimatedTimeHours,
+        difficultyLevel: d.difficultyLevel,
+        renderImageUrl: d.renderImageUrl,
+        look,
+        measurements,
+        size,
+        owned: owns,
+      },
+    });
+  } catch (err) {
+    console.error("Open design error:", err);
+    return NextResponse.json({ error: { code: "LOAD_FAILED", message: "Couldn't open that design. Please try again." } }, { status: 500 });
   }
 }

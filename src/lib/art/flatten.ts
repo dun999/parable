@@ -2,7 +2,13 @@
  * Resolve the CSS color expressions in an engraved SVG to plain hex, so renderers without
  * CSS custom properties or color-mix() (librsvg, used by sharp) draw the right colors.
  */
-import { type CostumeLook, SLOTS } from "@/lib/costume/catalog";
+import { NONE } from "@/lib/costume/catalog";
+
+/** A look of either kind (costume or knick-knack): part id and colours per slot. */
+interface LookColors {
+  parts: Record<string, string>;
+  colors: Record<string, { main: string; trim: string }>;
+}
 
 type Rgb = [number, number, number];
 
@@ -56,12 +62,16 @@ export function mixOklab(a: string, pct: number, b: string): string | null {
 const VAR = /var\(--([a-z]+)-(main|trim),\s*(#[0-9a-fA-F]{3,6})\)/g;
 const MIX = /color-mix\(in oklab,\s*(#[0-9a-fA-F]{3,6})\s+([\d.]+)%,\s*(#[0-9a-fA-F]{3,6})\)/g;
 
-/** Replace slot variables with the look's colors and evaluate every color-mix(). */
-export function flattenSvgColors(svg: string, look?: CostumeLook): string {
-  const slots = new Set<string>(SLOTS);
-  let out = svg.replace(VAR, (_, slot: string, role: "main" | "trim", fallback: string) =>
-    look && slots.has(slot) ? look.colors[slot as keyof CostumeLook["colors"]][role] : fallback
-  );
+/**
+ * Replace slot variables with the look's colors and evaluate every color-mix(). A slot
+ * left empty keeps the inline fallback, as in the browser (an unset --light-main leaves a
+ * knick-knack's windows dark).
+ */
+export function flattenSvgColors(svg: string, look?: LookColors): string {
+  let out = svg.replace(VAR, (_, slot: string, role: "main" | "trim", fallback: string) => {
+    const filled = !!look && !!look.parts[slot] && look.parts[slot] !== NONE;
+    return filled ? look!.colors[slot]?.[role] ?? fallback : fallback;
+  });
   // innermost first: a mix of mixes resolves over a few passes
   for (let pass = 0; pass < 6; pass++) {
     const next = out.replace(MIX, (whole, a: string, p: string, b: string) => mixOklab(a, Number(p), b) ?? whole);

@@ -1,10 +1,14 @@
 import { AiUnavailableError, getOpenAIClient, modelFor } from "./client";
-import { buildLookRenderPrompt } from "./prompts";
+import { buildKnickknackRenderPrompt, buildLookRenderPrompt } from "./prompts";
 import { generateImageOpenRouter } from "./openrouterImages";
 import { env } from "@/lib/env";
 import type { CostumeLook } from "@/lib/costume/catalog";
 import { describeLook } from "@/lib/costume/look";
-import { compactImage, figurePng } from "@/lib/art/raster";
+import type { KnickknackLook } from "@/lib/knickknack/catalog";
+import { describeKnickknack } from "@/lib/knickknack/look";
+import type { AnyLook } from "@/lib/make/catalog";
+import type { MakeKind } from "@/lib/make/kind";
+import { compactImage, figurePng, knickknackPng } from "@/lib/art/raster";
 
 export class RenderUnavailableError extends AiUnavailableError {
   constructor() {
@@ -35,23 +39,29 @@ async function store(bytes: Buffer): Promise<string> {
   return `data:${mediaType};base64,${data.toString("base64")}`;
 }
 
-/** Paint a customised look on a person. */
-export async function renderLook(look: CostumeLook, costumeName: string): Promise<LookRender> {
+/**
+ * Paint a customised look: a costume worn by a person, or a knick-knack on a shelf at
+ * dusk. The engraved sketch goes along as the reference image.
+ */
+export async function renderLook(look: AnyLook, costumeName: string, kind: MakeKind = "costume"): Promise<LookRender> {
   const choice = modelFor("image");
   if (!choice) throw new RenderUnavailableError();
-  const description = describeLook(look);
+  const shelf = kind === "knickknack";
+  const description = shelf ? describeKnickknack(look as KnickknackLook) : describeLook(look as CostumeLook);
+  const promptFor = (withRef: boolean) =>
+    shelf ? buildKnickknackRenderPrompt(costumeName, description, withRef) : buildLookRenderPrompt(costumeName, description, withRef);
 
   if (choice.provider === "openrouter") {
     // The engraved figure goes along as a reference, so the painting follows the user's mix.
     let reference: Buffer | null = null;
     try {
-      reference = await figurePng(look, 768);
+      reference = shelf ? await knickknackPng(look as KnickknackLook, 768) : await figurePng(look as CostumeLook, 768);
     } catch (err) {
       console.error("Reference figure rasterize failed (continuing without it):", err);
     }
     const img = await generateImageOpenRouter({
       model: choice.model,
-      prompt: buildLookRenderPrompt(costumeName, description, !!reference),
+      prompt: promptFor(!!reference),
       references: reference ? [{ bytes: reference, mediaType: "image/png" }] : [],
     });
     console.info(`Render: ${choice.model}${img.cost !== null ? `, $${img.cost.toFixed(4)}` : ""}`);
@@ -60,7 +70,7 @@ export async function renderLook(look: CostumeLook, costumeName: string): Promis
 
   const res = await getOpenAIClient().images.generate({
     model: "dall-e-3",
-    prompt: buildLookRenderPrompt(costumeName, description),
+    prompt: promptFor(false),
     n: 1,
     size: "1024x1024",
     quality: "standard",
