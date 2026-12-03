@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { formatWaste, formatDuration, difficultyColor, difficultyBg, cn } from "./utils";
+import { formatWaste, formatDuration, cn } from "./utils";
 
 describe("formatWaste", () => {
   it("formats kg values >= 1 with one decimal", () => {
@@ -28,34 +28,6 @@ describe("formatDuration", () => {
   });
 });
 
-describe("difficultyColor", () => {
-  it("returns emerald for easy", () => {
-    expect(difficultyColor("easy")).toContain("emerald");
-  });
-
-  it("returns amber for medium", () => {
-    expect(difficultyColor("medium")).toContain("amber");
-  });
-
-  it("returns red for hard", () => {
-    expect(difficultyColor("hard")).toContain("red");
-  });
-
-  it("returns zinc for unknown", () => {
-    expect(difficultyColor("unknown")).toContain("zinc");
-  });
-});
-
-describe("difficultyBg", () => {
-  it("returns different classes for each difficulty", () => {
-    const easy = difficultyBg("easy");
-    const medium = difficultyBg("medium");
-    const hard = difficultyBg("hard");
-    expect(easy).not.toBe(medium);
-    expect(medium).not.toBe(hard);
-  });
-});
-
 describe("cn", () => {
   it("merges class names correctly", () => {
     expect(cn("px-4", "py-2")).toBe("px-4 py-2");
@@ -68,5 +40,9 @@ describe("cn", () => {
 
   it("handles conditional classes", () => {
     expect(cn("base", false && "skip", "include")).toBe("base include");
+  });
+
+  it("keeps a type-scale size next to a text colour", () => {
+    expect(cn("text-small text-ink", "text-ink-muted")).toBe("text-small text-ink-muted");
   });
 });

@@ -35,6 +35,8 @@ type AiDesign = DesignResponse;
 interface Draft {
   kind: MakeKind;
   source: "ai" | "remix";
+  /** Someone else's public design, opened read-only from the gallery. */
+  shared?: boolean;
   name: string;
   concept: string;
   ai: AiDesign | null;
@@ -307,7 +309,7 @@ export function Studio() {
         costumeName: d.name, concept: d.concept, components: d.components, assemblySteps: d.assemblySteps.map((s) => ({ ...s, tips: s.tips ?? [] })),
         safetyNotes: d.safetyNotes, wasteDivertedKg: d.wasteDivertedKg, estimatedTimeHours: d.estimatedTimeHours, difficultyLevel: d.difficultyLevel, renderPrompt: "", look: original,
       };
-      setDraft({ kind: d.kind, source: "ai", name: d.name, concept: d.concept, ai, designId: d.owned ? d.id : null, original });
+      setDraft({ kind: d.kind, source: "ai", shared: !d.owned, name: d.name, concept: d.concept, ai, designId: d.owned ? d.id : null, original });
       replace(original);
       lastSaved.current = original;
       setSave(d.owned ? "saved" : "idle");
@@ -480,7 +482,7 @@ export function Studio() {
             </div>
             <div className="mt-8">
               <Button onClick={() => void generate()} disabled={!canDesign}>
-                {phase === "drafting" ? "Drafting…" : draft?.source === "ai" && draft.kind === kind ? "Design another" : `Design my ${label.one}`}
+                {phase === "drafting" ? "Drafting…" : draft?.source === "ai" && !draft.shared && draft.kind === kind ? "Design another" : `Design my ${label.one}`}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
               <p className="mt-3 text-caption text-ink-muted">
@@ -526,7 +528,7 @@ export function Studio() {
               <>
                 <div className="flex items-center gap-3">
                   <StepNumber n={3} />
-                  <Label as="span">{draft.source === "ai" ? `Your ${label.one}` : "Your remix"}</Label>
+                  <Label as="span">{draft.shared ? "From the gallery" : draft.source === "ai" ? `Your ${label.one}` : "Your remix"}</Label>
                 </div>
                 <div className="mt-3 grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-6">
                   <div className="lg:col-span-7">

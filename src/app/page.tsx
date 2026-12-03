@@ -2,10 +2,9 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { db } from "@/lib/db";
 import { modelLabel } from "@/lib/ai/client";
-import { ALL_PRESETS, catalogFor } from "@/lib/make/catalog";
-import { KIND_LABEL } from "@/lib/make/kind";
 import { Workbench } from "@/components/features/Workbench";
 import { DressingRoomDemo } from "@/components/features/DressingRoomDemo";
+import { PresetShelf } from "@/components/features/PresetShelf";
 import { Button } from "@/components/ui/Button";
 import { Container, Section } from "@/components/ui/Container";
 import { Heading } from "@/components/ui/Heading";
@@ -142,23 +141,7 @@ export default async function HomePage() {
               Source: Fairyland Trust and Hubbub, 2019
             </a>
           </div>
-          <div className="lg:col-span-8">
-            <Label>Start from one of ours</Label>
-            <ul className="mt-5 grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
-              {ALL_PRESETS.map((p) => (
-                <li key={p.id}>
-                  <Link href={`/design?remix=${p.id}`} className="group block rounded-lg">
-                    <span className="flex h-40 items-end justify-center border-b border-line pb-2">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={catalogFor(p.kind).presetArt(p.id)} alt="" className="h-full w-auto transition-transform duration-200 group-hover:-translate-y-1" loading="lazy" decoding="async" />
-                    </span>
-                    <span className="link-underline mt-3 block text-small text-ink group-hover:decoration-current">{p.name}</span>
-                    <span className="block text-caption text-ink-muted">{KIND_LABEL[p.kind].title}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <PresetShelf className="lg:col-span-8" />
         </div>
       </Section>
     </>

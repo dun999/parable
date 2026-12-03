@@ -23,7 +23,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   ],
   pages: {
     signIn: "/auth/signin",
-    error: "/auth/error",
+    // there is no separate error page: the sign-in page explains ?error= codes
+    error: "/auth/signin",
   },
   callbacks: {
     session({ session, user }) {

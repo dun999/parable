@@ -2,12 +2,12 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { inferLook } from "@/lib/costume/look";
 import { DEFAULT_SIZE, type KnickknackSize } from "@/lib/knickknack/catalog";
-import { KnickknackSizeSchema, inferKnickknackLook } from "@/lib/knickknack/look";
+import { KnickknackSizeSchema } from "@/lib/knickknack/look";
 import type { AnyLook } from "@/lib/make/catalog";
 import { parseLook } from "@/lib/make/design";
 import { type MakeKind, MakeKindSchema, isMakeKind } from "@/lib/make/kind";
+import { parseJson, savedLook } from "@/lib/make/saved";
 import { SessionIdSchema } from "@/lib/schemas";
 import type { ApiResponse, MeasurementsInput } from "@/lib/types";
 
@@ -89,15 +89,6 @@ export interface SavedDesign {
   owned: boolean;
 }
 
-function parseJson(json: string | null | undefined): unknown {
-  if (!json) return null;
-  try {
-    return JSON.parse(json) as unknown;
-  } catch {
-    return null;
-  }
-}
-
 const list = <T,>(v: unknown, keep: (x: unknown) => boolean): T[] => (Array.isArray(v) ? (v.filter(keep) as T[]) : []);
 const isObj = (x: unknown) => !!x && typeof x === "object";
 
@@ -118,9 +109,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     const components = list<SavedDesign["components"][number]>(parseJson(d.componentsJson), isObj);
     const materials = list<{ name: string; color: string[] }>(parseJson(d.materialAnalysis?.identifiedMaterialsJson), (m) => isObj(m) && typeof (m as { name?: unknown }).name === "string" && Array.isArray((m as { color?: unknown }).color));
     // Designs made before the studio have no saved look: rebuild one from the parts list.
-    const look =
-      parseLook(kind, parseJson(d.customizationJson)) ??
-      (kind === "knickknack" ? inferKnickknackLook(components, materials, d.costumeName) : inferLook(components, materials, d.costumeName));
+    const look = savedLook(kind, d.customizationJson, components, d.costumeName, materials);
     const size = KnickknackSizeSchema.safeParse(parseJson(d.sizeJson)).data ?? DEFAULT_SIZE;
     const m = d.measurements;
     const measurements: MeasurementsInput = m

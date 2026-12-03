@@ -1,137 +1,77 @@
-import Image from "next/image";
-import Link from "next/link";
 import { db } from "@/lib/db";
-import { formatWaste, formatDuration } from "@/lib/utils";
+import { KIND_LABEL, type MakeKind, isMakeKind } from "@/lib/make/kind";
+import { DESIGN_CARD_SELECT, type DesignCardData, toDesignCard } from "@/lib/make/saved";
+import { DesignCard } from "@/components/features/DesignCard";
+import { PresetShelf } from "@/components/features/PresetShelf";
+import { Container } from "@/components/ui/Container";
+import { Heading } from "@/components/ui/Heading";
+import { SegmentedControl } from "@/components/ui/SegmentedControl";
 
 export const metadata = {
   title: "Gallery",
-  description: "Browse community-designed sustainable Halloween costumes",
+  description: "Halloween costumes and knick-knacks made from household recycling, shared by the people who made them.",
 };
 
-async function getPublicDesigns() {
+const FILTERS = [
+  { value: "all", label: "All", href: "/gallery" },
+  { value: "costume", label: "Costumes", href: "/gallery?kind=costume" },
+  { value: "knickknack", label: "Knick-knacks", href: "/gallery?kind=knickknack" },
+];
+
+async function getPublicDesigns(kind: MakeKind | null): Promise<DesignCardData[]> {
   try {
-    return await db.costumeDesign.findMany({
-      where: { isPublic: true },
+    const rows = await db.costumeDesign.findMany({
+      where: { isPublic: true, ...(kind ? { kind } : {}) },
       orderBy: { createdAt: "desc" },
       take: 24,
-      select: {
-        id: true,
-        costumeName: true,
-        concept: true,
-        renderImageUrl: true,
-        wasteDivertedKg: true,
-        estimatedTimeHours: true,
-        difficultyLevel: true,
-        likes: true,
-        createdAt: true,
-      },
+      select: DESIGN_CARD_SELECT,
     });
-  } catch { return []; }
+    return rows.map(toDesignCard);
+  } catch (err) {
+    console.error("Gallery query failed:", err);
+    return [];
+  }
 }
 
-type Design = {
-  id: string;
-  costumeName: string;
-  concept: string;
-  renderImageUrl: string | null;
-  wasteDivertedKg: number;
-  estimatedTimeHours: number;
-  difficultyLevel: string;
-  likes: number;
-  createdAt: Date;
-};
-
-export default async function GalleryPage() {
-  const designs = await getPublicDesigns();
+export default async function GalleryPage({ searchParams }: { searchParams: { kind?: string } }) {
+  const kind = isMakeKind(searchParams.kind) ? searchParams.kind : null;
+  const designs = await getPublicDesigns(kind);
 
   return (
-    <div className="min-h-screen bg-night pt-28 pb-20 px-6 md:px-12">
-      <div className="mx-auto max-w-6xl">
+    <div className="pb-20 pt-16 lg:pb-28">
+      <Container className="pt-8 lg:pt-10">
+        <Heading level={1} size="h2">The gallery</Heading>
+        <p className="mt-2 max-w-2xl text-body text-ink-body">Costumes and knick-knacks made from household recycling, shared by the people who made them.</p>
 
-        {/* Header */}
-        <div className="mb-16 flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6">
-          <div>
-            <p className="text-xs font-mono uppercase tracking-[0.25em] text-bone-faint mb-3">Community</p>
-            <h1 className="font-display uppercase tracking-wide text-5xl md:text-6xl text-bone leading-none">
-              The <em className="text-ember">gallery</em>
-            </h1>
-            <p className="mt-3 text-xs text-bone-muted font-mono">
-              {designs.length} costume{designs.length !== 1 ? "s" : ""} shared
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-line py-3">
+          <SegmentedControl label="Show" value={kind ?? "all"} options={FILTERS} />
+          {designs.length > 0 && (
+            <p className="nums text-small text-ink-muted">
+              {designs.length} {designs.length === 1 ? "design" : "designs"}
             </p>
-          </div>
-          <Link
-            href="/design"
-            className="inline-flex items-center gap-2 rounded-md bg-ember px-5 py-2.5 text-xs font-semibold text-night hover:bg-ember-light transition-colors shrink-0 shadow-md shadow-ember/25"
-          >
-            Create yours →
-          </Link>
+          )}
         </div>
 
-        {designs.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-6 py-32 text-center">
-            <span className="text-6xl">🎃</span>
-            <div>
-              <h2 className="font-display uppercase tracking-wide text-3xl text-bone">Empty for now</h2>
-              <p className="mt-2 text-xs text-bone-muted">Be the first to design and share a costume</p>
-            </div>
-            <Link
-              href="/design"
-              className="inline-flex items-center gap-2 rounded-md bg-ember px-6 py-3 text-sm font-semibold text-night hover:bg-ember-light transition-colors shadow-md shadow-ember/25"
-            >
-              Start designing
-            </Link>
-          </div>
-        ) : (
-          <div className="grid gap-px sm:grid-cols-2 lg:grid-cols-3 bg-bone/10 rounded-lg overflow-hidden border border-bone/10">
-            {designs.map((design: Design) => (
-              <Link
-                key={design.id}
-                href={`/design/${design.id}`}
-                className="group relative bg-night hover:bg-night-raised transition-colors"
-              >
-                {/* Image */}
-                <div className="relative aspect-square bg-night-deep overflow-hidden">
-                  {design.renderImageUrl ? (
-                    <Image
-                      src={design.renderImageUrl}
-                      alt={design.costumeName}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      sizes="(max-width: 640px) 100vw, 33vw"
-                    />
-                  ) : (
-                    <div className="flex h-full items-center justify-center text-5xl">🎃</div>
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-night via-night/20 to-transparent" />
-                </div>
-
-                {/* Info */}
-                <div className="p-5">
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <h3 className="font-display uppercase tracking-wide text-lg text-bone group-hover:text-ember transition-colors leading-tight">
-                        {design.costumeName}
-                      </h3>
-                      <p className="mt-1 text-xs text-bone-muted line-clamp-2 leading-relaxed">{design.concept}</p>
-                    </div>
-                  </div>
-                  <div className="mt-4 flex items-center gap-4 text-[10px] font-mono text-bone-faint uppercase tracking-wide">
-                    <span className="text-moss-light">{formatWaste(design.wasteDivertedKg)}</span>
-                    <span>{formatDuration(design.estimatedTimeHours)}</span>
-                    <span className={
-                      design.difficultyLevel === "easy" ? "text-moss-light"
-                      : design.difficultyLevel === "medium" ? "text-amber-300"
-                      : "text-red-400"
-                    }>
-                      {design.difficultyLevel}
-                    </span>
-                  </div>
-                </div>
-              </Link>
+        {designs.length > 0 ? (
+          <ul className="mt-10 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {designs.map((d) => (
+              <li key={d.id}>
+                <DesignCard design={d} />
+              </li>
             ))}
+          </ul>
+        ) : (
+          <div className="mt-10 grid gap-10 lg:mt-12 lg:grid-cols-12 lg:gap-6">
+            <div className="lg:col-span-4">
+              <h2 className="font-display text-h3-sm text-ink lg:text-h3">{kind ? `No ${KIND_LABEL[kind].many} shared yet` : "Nothing shared yet"}</h2>
+              <p className="mt-3 max-w-sm text-body text-ink-body">
+                When people share what they&apos;ve made, it shows up here. Until then, open one of ours in the studio and make it yours.
+              </p>
+            </div>
+            <PresetShelf className="lg:col-span-8" kinds={kind ? [kind] : undefined} />
           </div>
         )}
-      </div>
+      </Container>
     </div>
   );
 }
