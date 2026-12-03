@@ -77,7 +77,7 @@ export default async function HomePage() {
           </div>
 
           {/* the table bleeds off the right edge; its caption stays on the container */}
-          <div className="relative h-[520px] sm:h-[620px] lg:col-span-6 lg:h-[700px] lg:w-[calc(100%+max(40px,50vw-560px))]">
+          <div className="relative h-[calc(79vw+120px)] sm:h-[620px] lg:col-span-6 lg:h-[700px] lg:w-[calc(100%+max(40px,50vw-560px))]">
             <Workbench captionClassName="lg:pr-[max(40px,calc(50vw-560px))]" />
           </div>
         </Container>

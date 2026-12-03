@@ -51,12 +51,12 @@ function PartThumb({ id, slot, canvas }: { id: string; slot: string; canvas: { w
 }
 
 /**
- * Columns for a wrapped swatch row so the rows come out even (9 + 8, not 15 + 2):
- * at most 7 per row on the narrowest phones, 8 on phones, 15 from `sm` up.
+ * Columns for a wrapped swatch row so the rows come out even (9 + 8, not 15 + 2), for each
+ * row width the .swatch-grid container queries allow: at most 7, 8, 10 or 15 per row.
  */
 function evenColumns(n: number): CSSProperties {
   const cols = (max: number) => Math.ceil(n / Math.ceil(n / max));
-  return { "--c7": cols(7), "--c8": cols(8), "--c15": cols(15) } as CSSProperties;
+  return { "--c7": cols(7), "--c8": cols(8), "--c10": cols(10), "--c15": cols(15) } as CSSProperties;
 }
 
 interface CustomizerProps {
@@ -139,13 +139,13 @@ export function Customizer({ kind = "costume", look, onChange, binColors = [], o
     const choices = [...fromBin, ...pots.filter((c) => !fromBin.some((b) => nearColor(b, c)))];
     const custom = !choices.includes(value);
     return (
-      <div>
+      <div className="swatch-row">
         <p className="mb-1.5 flex items-baseline gap-2 text-small text-ink-body">
           <span className="font-medium text-ink">{role === "main" ? "Main" : "Trim"}</span>
           {def?.roles[role]}
         </p>
         <div
-          className="-ml-1 grid w-fit grid-cols-[repeat(var(--c7),2.5rem)] min-[360px]:grid-cols-[repeat(var(--c8),2.5rem)] sm:grid-cols-[repeat(var(--c15),2.5rem)]"
+          className="swatch-grid"
           style={evenColumns(choices.length + 1)}
           role="radiogroup"
           aria-label={`${cat.slotLabel[active]} ${role} colour`}
@@ -181,7 +181,7 @@ export function Customizer({ kind = "costume", look, onChange, binColors = [], o
   };
 
   const tabs = (
-    <div role="tablist" aria-label={`${kind === "costume" ? "Costume" : "Knick-knack"} parts`} className="flex flex-wrap gap-1">
+    <div role="tablist" aria-label={`${kind === "costume" ? "Costume" : "Knick-knack"} parts`} className="grid grid-flow-col auto-cols-fr gap-1 lg:flex lg:flex-wrap">
       {cat.slots.map((s) => (
         <button
           key={s}
@@ -189,7 +189,7 @@ export function Customizer({ kind = "costume", look, onChange, binColors = [], o
           type="button"
           aria-selected={s === active}
           onClick={() => setSlot(s)}
-          className={cn("h-10 rounded-lg px-4 text-small transition-colors", s === active ? "bg-ink text-ground" : "text-ink-body hover:bg-ink/[0.07] hover:text-ink")}
+          className={cn("h-10 min-w-0 rounded-lg px-2 text-small transition-colors lg:px-4", s === active ? "bg-ink text-ground" : "text-ink-body hover:bg-ink/[0.07] hover:text-ink")}
         >
           {cat.slotLabel[s]}
         </button>
@@ -217,7 +217,7 @@ export function Customizer({ kind = "costume", look, onChange, binColors = [], o
             )}
           >
             <PartThumb id={p.id} slot={active} canvas={cat.canvas} />
-            <span className={cn("mt-1 line-clamp-3 text-center text-caption leading-tight sm:line-clamp-2", on ? "text-ink" : "text-ink-body")}>{p.name}</span>
+            <span className={cn("mt-1 line-clamp-3 text-center text-caption leading-tight lg:line-clamp-2", on ? "text-ink" : "text-ink-body")}>{p.name}</span>
             {on && (
               <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink text-ground" aria-hidden="true">
                 <Check className="h-3 w-3" strokeWidth={3} />
@@ -275,9 +275,9 @@ export function Customizer({ kind = "costume", look, onChange, binColors = [], o
   );
 
   return (
-    <div className={cn("grid gap-10 lg:grid-cols-12 lg:gap-6", className)}>
-      <div className={cn("lg:col-span-5", !demo && "lg:sticky lg:top-24 lg:self-start")}>{figure}</div>
-      <div className="min-w-0 lg:col-span-7 lg:pl-6">
+    <div className={cn("grid gap-10 md:grid-cols-12 md:gap-6", className)}>
+      <div className={cn("md:col-span-5", !demo && "md:sticky md:top-24 md:self-start")}>{figure}</div>
+      <div className="min-w-0 md:col-span-7 lg:pl-6">
         {tabs}
         <div role="tabpanel" aria-label={cat.slotLabel[active]} className="mt-6">
           <div className="flex items-baseline justify-between gap-4">

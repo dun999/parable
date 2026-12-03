@@ -20,7 +20,8 @@ export function PresetShelf({ kinds = ["costume", "knickknack"], className }: Pr
         {presets.map((p) => (
           <li key={p.id}>
             <Link href={`/design?remix=${p.id}`} className="group block rounded-lg">
-              <span className={cn("flex h-40 items-end justify-center border-b border-line pb-2")}>
+              {/* knick-knacks sit on a lower shelf: smaller than the figures, as on the work table, without an empty band above */}
+              <span className={cn("flex items-end justify-center border-b border-line pb-2", p.kind === "costume" ? "h-40" : "h-28")}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={catalogFor(p.kind).presetArt(p.id)}

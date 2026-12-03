@@ -26,7 +26,8 @@ export const Swatch = React.forwardRef<HTMLButtonElement, SwatchProps>(({ color,
         "h-7 w-7 rounded-full border border-ink/25 transition-transform duration-150 group-hover:scale-110",
         selected && "ring-2 ring-ink ring-offset-2 ring-offset-ground",
       )}
-      style={{ backgroundColor: color, boxShadow: "inset 0 -3px 6px rgba(0,0,0,.3)" }}
+      // shading as a gradient, not an inset box-shadow: box-shadow is where the selected ring lives
+      style={{ backgroundColor: color, backgroundImage: "linear-gradient(to top, rgba(0,0,0,.28), transparent 55%)" }}
       aria-hidden="true"
     />
     {fromBin && <span className="absolute bottom-0 left-1/2 h-[3px] w-3.5 -translate-x-1/2 rounded-full bg-sage" aria-hidden="true" />}
