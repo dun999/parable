@@ -1,12 +1,12 @@
 /** Box Manor: a moving box with glowing cut-out windows, and its cereal-box shingled roof. */
-import { ellipseD, polyD, polyline, quad, quadV, smoothD } from "../../core/engrave";
-import { NIGHT, PAPER } from "../../core/ink";
-import { type Pt, add, clamp, lerp, lerpPt, smoothstep } from "../../core/math";
-import { brad, corrugatedEdge, tape } from "../../core/materials";
-import { type PartCtx, faceMatrix } from "../../figure/anchors";
-import { bilerp } from "../../parts/shared";
-import { GLOW, KA } from "../anchors";
-import { GLOW_DEEP, GLOW_DIM, engraveBox, glowOpening } from "../shared";
+import { ellipseD, polyD, polyline, quad, quadV, smoothD } from "@/lib/art/core/engrave";
+import { NIGHT, PAPER } from "@/lib/art/core/ink";
+import { type Pt, add, clamp, lerp, lerpPt, smoothstep } from "@/lib/art/core/math";
+import { brad, corrugatedEdge, tape } from "@/lib/art/core/materials";
+import { type PartCtx, faceMatrix } from "@/lib/art/figure/anchors";
+import { bilerp } from "@/lib/art/parts/shared";
+import { GLOW, KA } from "@/lib/art/knickknack/anchors";
+import { GLOW_DEEP, GLOW_DIM, engraveBox, glowOpening } from "@/lib/art/knickknack/shared";
 
 /** The box, shared with the roof so the eaves land on its top face. */
 export const BOX = (() => {

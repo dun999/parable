@@ -1,7 +1,7 @@
 /** Helpers shared by costume parts: profiles, tubes, drapery and foil shading. */
-import { type Field, polyD } from "../core/engrave";
-import { type Pt, add, clamp, lambert, lerp, lerpPt, scale, smoothstep } from "../core/math";
-import type { Pen } from "../core/pen";
+import { type Field, polyD } from "@/lib/art/core/engrave";
+import { type Pt, add, clamp, lambert, lerp, lerpPt, scale, smoothstep } from "@/lib/art/core/math";
+import type { Pen } from "@/lib/art/core/pen";
 
 export const bilerp = (tl: Pt, tr: Pt, br: Pt, bl: Pt, u: number, v: number): Pt =>
   lerpPt(lerpPt(tl, tr, u), lerpPt(bl, br, u), v);

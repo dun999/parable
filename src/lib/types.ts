@@ -1,5 +1,5 @@
-import type { IdentifiedMaterial } from "./ai/materialAnalysis";
-import type { CostumeDesignResponse, DesignResponse } from "./ai/costumeGeneration";
+import type { IdentifiedMaterial } from "@/lib/ai/materialAnalysis";
+import type { CostumeDesignResponse, DesignResponse } from "@/lib/ai/costumeGeneration";
 
 export type { IdentifiedMaterial, CostumeDesignResponse, DesignResponse };
 

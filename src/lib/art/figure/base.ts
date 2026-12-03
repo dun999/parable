@@ -1,7 +1,7 @@
-import { ellipseD, polyD, polyline, rings } from "../core/engrave";
-import { NIGHT, PAPER, inkOf } from "../core/ink";
-import { type Pt, clamp } from "../core/math";
-import type { Pen } from "../core/pen";
+import { ellipseD, polyD, polyline, rings } from "@/lib/art/core/engrave";
+import { NIGHT, PAPER, inkOf } from "@/lib/art/core/ink";
+import { type Pt, clamp } from "@/lib/art/core/math";
+import type { Pen } from "@/lib/art/core/pen";
 import { A } from "./anchors";
 
 const LID = inkOf("#9a8f7c");

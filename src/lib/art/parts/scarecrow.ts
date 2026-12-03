@@ -1,9 +1,9 @@
 /** The Burlap Scarecrow — coffee sack, retired flannel, patched jeans, milk-jug lantern. */
-import { ellipseD, linear, polyD, polyline, rings, smoothD, spokes, tubeLong } from "../core/engrave";
-import { NIGHT, PAPER, inkOf } from "../core/ink";
-import { type Pt, add, clamp, cylinderTone, lerp, lerpPt, qbez, smoothstep } from "../core/math";
-import { bottleCap, burlapLayers, plaidLayers, stitches, strawTuft } from "../core/materials";
-import { A, type PartCtx, faceMatrix } from "../figure/anchors";
+import { ellipseD, linear, polyD, polyline, rings, smoothD, spokes, tubeLong } from "@/lib/art/core/engrave";
+import { NIGHT, PAPER, inkOf } from "@/lib/art/core/ink";
+import { type Pt, add, clamp, cylinderTone, lerp, lerpPt, qbez, smoothstep } from "@/lib/art/core/math";
+import { bottleCap, burlapLayers, plaidLayers, stitches, strawTuft } from "@/lib/art/core/materials";
+import { A, type PartCtx, faceMatrix } from "@/lib/art/figure/anchors";
 import { bulge, emptyEyes, folds, profileDown, profilePts, spineShape } from "./shared";
 
 const STRAW = inkOf("#d2b45e");

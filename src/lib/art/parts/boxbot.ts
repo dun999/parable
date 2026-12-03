@@ -1,9 +1,9 @@
 /** Boxbot 3000 — a robot built from moving boxes, cereal boxes, tubes and bottle caps. */
-import { ellipseD, linear, polyD, polyline, quad, quadV, tube, tubeLong } from "../core/engrave";
-import { NIGHT, PAPER } from "../core/ink";
-import { type Pt, add, clamp, cylinderTone, lerp, lerpPt, smoothstep } from "../core/math";
-import { bottleCap, brad, corrugatedEdge, panelTone, rightRim, tape } from "../core/materials";
-import { A, type PartCtx, faceMatrix } from "../figure/anchors";
+import { ellipseD, linear, polyD, polyline, quad, quadV, tube, tubeLong } from "@/lib/art/core/engrave";
+import { NIGHT, PAPER } from "@/lib/art/core/ink";
+import { type Pt, add, clamp, cylinderTone, lerp, lerpPt, smoothstep } from "@/lib/art/core/math";
+import { bottleCap, brad, corrugatedEdge, panelTone, rightRim, tape } from "@/lib/art/core/materials";
+import { A, type PartCtx, faceMatrix } from "@/lib/art/figure/anchors";
 import { ao, bilerp, tubeOutline } from "./shared";
 
 

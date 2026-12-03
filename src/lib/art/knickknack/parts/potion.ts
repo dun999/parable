@@ -1,11 +1,11 @@
 /** Potion Bottle: a soda bottle of something purple in a coffee-sack jacket, and a waxed cork. */
-import { ellipseD, polyD, polyline, smoothD } from "../../core/engrave";
-import { NIGHT, PAPER, inkOf } from "../../core/ink";
-import { type Pt, add, clamp, lambert, lerp, smoothstep } from "../../core/math";
-import { PathWriter } from "../../core/svg";
-import type { PartCtx } from "../../figure/anchors";
-import { GLOW, KA } from "../anchors";
-import { arcPts, contactShadow, mix, onCyl } from "../shared";
+import { ellipseD, polyD, polyline, smoothD } from "@/lib/art/core/engrave";
+import { NIGHT, PAPER, inkOf } from "@/lib/art/core/ink";
+import { type Pt, add, clamp, lambert, lerp, smoothstep } from "@/lib/art/core/math";
+import { PathWriter } from "@/lib/art/core/svg";
+import type { PartCtx } from "@/lib/art/figure/anchors";
+import { GLOW, KA } from "@/lib/art/knickknack/anchors";
+import { arcPts, contactShadow, mix, onCyl } from "@/lib/art/knickknack/shared";
 
 const PET = inkOf("#9cc3cf");
 const LABEL = inkOf("#d9cfb6");

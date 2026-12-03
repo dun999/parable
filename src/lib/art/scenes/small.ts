@@ -1,8 +1,8 @@
 /** Small decorative pieces: the dust puff a miniature kicks up when it lands. */
-import { ellipseD } from "../core/engrave";
-import { clamp } from "../core/math";
-import { Pen } from "../core/pen";
-import { Sheet } from "../core/svg";
+import { ellipseD } from "@/lib/art/core/engrave";
+import { clamp } from "@/lib/art/core/math";
+import { Pen } from "@/lib/art/core/pen";
+import { Sheet } from "@/lib/art/core/svg";
 
 export function renderDust(): string {
   const s = new Sheet("dst");

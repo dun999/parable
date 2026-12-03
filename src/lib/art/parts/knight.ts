@@ -1,9 +1,9 @@
 /** The Foil Knight — kitchen foil over card, paper-plate pauldrons, a curtain cape. */
-import { ellipseD, linear, polyD, polyline, rings, smoothD, spanning, spokes, tubeLong } from "../core/engrave";
-import { type Ink, NIGHT, PAPER, inkOf } from "../core/ink";
-import { type Pt, add, clamp, cylinderTone, lerp, lerpPt, smoothstep } from "../core/math";
-import { bottleCap, brad, foilLayers, stitches, strawTuft } from "../core/materials";
-import { A, type PartCtx } from "../figure/anchors";
+import { ellipseD, linear, polyD, polyline, rings, smoothD, spanning, spokes, tubeLong } from "@/lib/art/core/engrave";
+import { type Ink, NIGHT, PAPER, inkOf } from "@/lib/art/core/ink";
+import { type Pt, add, clamp, cylinderTone, lerp, lerpPt, smoothstep } from "@/lib/art/core/math";
+import { bottleCap, brad, foilLayers, stitches, strawTuft } from "@/lib/art/core/materials";
+import { A, type PartCtx } from "@/lib/art/figure/anchors";
 import { bulge, folds, metal, profileAcross, profileDown, profilePts, tubeOutline } from "./shared";
 
 const LEATHER = inkOf("#6b4a2e");

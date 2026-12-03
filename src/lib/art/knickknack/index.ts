@@ -1,10 +1,10 @@
-import type { PartDraw } from "../figure/anchors";
-import { bats, cobweb, tag } from "./parts/decor";
-import { lanternBody, lanternLid } from "./parts/lantern";
-import { fairyLights, tealight } from "./parts/lights";
-import { manorBody, manorRoof } from "./parts/manor";
-import { potionBody, potionCork } from "./parts/potion";
-import { pumpkinBody, pumpkinStem } from "./parts/pumpkin";
+import type { PartDraw } from "@/lib/art/figure/anchors";
+import { bats, cobweb, tag } from "@/lib/art/knickknack/parts/decor";
+import { lanternBody, lanternLid } from "@/lib/art/knickknack/parts/lantern";
+import { fairyLights, tealight } from "@/lib/art/knickknack/parts/lights";
+import { manorBody, manorRoof } from "@/lib/art/knickknack/parts/manor";
+import { potionBody, potionCork } from "@/lib/art/knickknack/parts/potion";
+import { pumpkinBody, pumpkinStem } from "@/lib/art/knickknack/parts/pumpkin";
 
 /** Knick-knack catalog part id → draw function. */
 export const KK_PART_DRAW: Record<string, PartDraw> = {

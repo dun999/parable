@@ -5,7 +5,7 @@ import { type AnyLook, catalogFor } from "@/lib/make/catalog";
 import type { MakeKind } from "@/lib/make/kind";
 import { cloneLook } from "@/lib/make/look";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { Customizer } from "./studio/Customizer";
+import { Customizer } from "@/components/features/studio/Customizer";
 
 /** Where each kind's demo starts: the Newsprint Witch and the Box Manor. */
 const START: Record<MakeKind, string> = { costume: "witch", knickknack: "manor" };

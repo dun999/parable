@@ -10,7 +10,7 @@ import { defaultColorsFor, sameLook, withColor, withPaletteIn, withPart } from "
 import { Button } from "@/components/ui/Button";
 import { Label } from "@/components/ui/Label";
 import { Swatch } from "@/components/ui/Swatch";
-import { FigurePreview, preloadParts } from "../FigurePreview";
+import { FigurePreview, preloadParts } from "@/components/features/FigurePreview";
 import { cn } from "@/lib/utils";
 import { artUrl } from "@/lib/art/url";
 

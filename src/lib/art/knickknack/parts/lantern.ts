@@ -1,13 +1,13 @@
 /** Tin Lantern: a food tin punched with stars and a moon, and a foil cone lid with a wire bail. */
-import { ellipseD, polyD, polyline, rings, smoothD } from "../../core/engrave";
-import { NIGHT, PAPER } from "../../core/ink";
-import { type Pt, add, clamp, lambert, lerp, lerpPt, rad, smoothstep } from "../../core/math";
-import { foilLayers } from "../../core/materials";
-import { PathWriter } from "../../core/svg";
-import type { PartCtx } from "../../figure/anchors";
-import { metal, spineShape } from "../../parts/shared";
-import { GLOW, KA } from "../anchors";
-import { arcPts, contactShadow, cylinderOutline, onCyl } from "../shared";
+import { ellipseD, polyD, polyline, rings, smoothD } from "@/lib/art/core/engrave";
+import { NIGHT, PAPER } from "@/lib/art/core/ink";
+import { type Pt, add, clamp, lambert, lerp, lerpPt, rad, smoothstep } from "@/lib/art/core/math";
+import { foilLayers } from "@/lib/art/core/materials";
+import { PathWriter } from "@/lib/art/core/svg";
+import type { PartCtx } from "@/lib/art/figure/anchors";
+import { metal, spineShape } from "@/lib/art/parts/shared";
+import { GLOW, KA } from "@/lib/art/knickknack/anchors";
+import { arcPts, contactShadow, cylinderOutline, onCyl } from "@/lib/art/knickknack/shared";
 
 
 /** The tin: a vertical cylinder standing on the plinth with its closed end up at topC. */

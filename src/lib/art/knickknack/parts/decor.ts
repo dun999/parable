@@ -1,11 +1,11 @@
 /** Decor that goes on any knick-knack: paper bats on wires, a string cobweb, a paper tag. */
-import { ellipseD, linear, polyD, polyline, smoothD, spokes } from "../../core/engrave";
-import { EMBER, NIGHT, PAPER } from "../../core/ink";
-import { type Pt, add, clamp, lerp, lerpPt, qbez, rad } from "../../core/math";
-import { bottleCap } from "../../core/materials";
-import { PathWriter } from "../../core/svg";
-import { type PartCtx, faceMatrix } from "../../figure/anchors";
-import { mix } from "../shared";
+import { ellipseD, linear, polyD, polyline, smoothD, spokes } from "@/lib/art/core/engrave";
+import { EMBER, NIGHT, PAPER } from "@/lib/art/core/ink";
+import { type Pt, add, clamp, lerp, lerpPt, qbez, rad } from "@/lib/art/core/math";
+import { bottleCap } from "@/lib/art/core/materials";
+import { PathWriter } from "@/lib/art/core/svg";
+import { type PartCtx, faceMatrix } from "@/lib/art/figure/anchors";
+import { mix } from "@/lib/art/knickknack/shared";
 
 const rot = (p: Pt, c: Pt, deg: number): Pt => {
   const a = rad(deg), s = Math.sin(a), co = Math.cos(a);

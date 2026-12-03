@@ -19,7 +19,7 @@ import { Heading } from "@/components/ui/Heading";
 import { Label } from "@/components/ui/Label";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { StepNumber } from "@/components/ui/StepNumber";
-import { FigurePreview } from "../FigurePreview";
+import { FigurePreview } from "@/components/features/FigurePreview";
 import { Customizer } from "./Customizer";
 import { useLookHistory } from "./useLookHistory";
 import { MaterialTray, type ScanStatus, type TrayPhoto } from "./MaterialTray";

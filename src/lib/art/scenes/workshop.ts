@@ -1,11 +1,11 @@
 /** "How it works" illustrations: the recycling-bin pile, the pattern sheet, the specimen jars. */
-import { ellipseD, linear, polyD, polyline, quad, quadV, rings, smoothD, tubeLong } from "../core/engrave";
-import { NIGHT, PAPER, inkOf } from "../core/ink";
-import { type Pt, add, clamp, cylinderTone, lerp, lerpPt, qbez, smoothstep } from "../core/math";
-import { bottleCap, burlapLayers, corrugatedEdge, newsprintLayer, plaidLayers, tape } from "../core/materials";
-import { Pen } from "../core/pen";
-import { Sheet } from "../core/svg";
-import { bulge, folds, spineShape } from "../parts/shared";
+import { ellipseD, linear, polyD, polyline, quad, quadV, rings, smoothD, tubeLong } from "@/lib/art/core/engrave";
+import { NIGHT, PAPER, inkOf } from "@/lib/art/core/ink";
+import { type Pt, add, clamp, cylinderTone, lerp, lerpPt, qbez, smoothstep } from "@/lib/art/core/math";
+import { bottleCap, burlapLayers, corrugatedEdge, newsprintLayer, plaidLayers, tape } from "@/lib/art/core/materials";
+import { Pen } from "@/lib/art/core/pen";
+import { Sheet } from "@/lib/art/core/svg";
+import { bulge, folds, spineShape } from "@/lib/art/parts/shared";
 import { WOOD } from "./kit";
 
 const KRAFT = inkOf("#a87645");

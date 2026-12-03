@@ -4,7 +4,7 @@ import { Brush, RotateCw } from "lucide-react";
 import type { AnyLook } from "@/lib/make/catalog";
 import type { MakeKind } from "@/lib/make/kind";
 import { Button } from "@/components/ui/Button";
-import { FigurePreview } from "../FigurePreview";
+import { FigurePreview } from "@/components/features/FigurePreview";
 import { cn } from "@/lib/utils";
 
 export type RenderStatus = "idle" | "painting" | "done" | "failed";

@@ -1,9 +1,9 @@
 /** The hero's night sky: moon, engraved clouds, stars, distant hills. Transparent background. */
-import { polyD } from "../core/engrave";
-import { NIGHT, inkOf } from "../core/ink";
-import { type Pt, clamp, smoothstep } from "../core/math";
-import { Pen } from "../core/pen";
-import { Sheet } from "../core/svg";
+import { polyD } from "@/lib/art/core/engrave";
+import { NIGHT, inkOf } from "@/lib/art/core/ink";
+import { type Pt, clamp, smoothstep } from "@/lib/art/core/math";
+import { Pen } from "@/lib/art/core/pen";
+import { Sheet } from "@/lib/art/core/svg";
 import { HILL, bat, cloud, hill, moon } from "./kit";
 
 export const SKY_W = 1600;

@@ -2,13 +2,13 @@
  * Footer scene: a moonlit pumpkin patch. A scarecrow (drawn from the real costume parts)
  * keeps watch over gravestones for things nobody misses.
  */
-import { ellipseD, linear, polyD, polyline, smoothD } from "../core/engrave";
-import { NIGHT, inkOf, slotInk } from "../core/ink";
-import { type Pt, clamp, smoothstep } from "../core/math";
-import { Pen } from "../core/pen";
-import { Sheet } from "../core/svg";
+import { ellipseD, linear, polyD, polyline, smoothD } from "@/lib/art/core/engrave";
+import { NIGHT, inkOf, slotInk } from "@/lib/art/core/ink";
+import { type Pt, clamp, smoothstep } from "@/lib/art/core/math";
+import { Pen } from "@/lib/art/core/pen";
+import { Sheet } from "@/lib/art/core/svg";
 import { PART_BY_ID } from "@/lib/costume/catalog";
-import { PART_DRAW } from "../parts";
+import { PART_DRAW } from "@/lib/art/parts";
 import { BARK, HILL, LEAF, WOOD, bat, cloud, grass, gravestone, hill, house, moon, pumpkin, tree, vine } from "./kit";
 
 export const FOOTER_W = 1920;

@@ -1,11 +1,11 @@
 /** Server-side renderers that turn catalog ids into engraved SVG documents. */
 import { type CostumeLook, DRAW_ORDER, NONE, PART_BY_ID } from "@/lib/costume/catalog";
 import * as kk from "@/lib/knickknack/catalog";
-import { slotInk } from "./core/ink";
-import { Pen } from "./core/pen";
-import { Sheet } from "./core/svg";
-import { FIG_H, FIG_W, type PartDraw } from "./figure/anchors";
-import { drawBase } from "./figure/base";
+import { slotInk } from "@/lib/art/core/ink";
+import { Pen } from "@/lib/art/core/pen";
+import { Sheet } from "@/lib/art/core/svg";
+import { FIG_H, FIG_W, type PartDraw } from "@/lib/art/figure/anchors";
+import { drawBase } from "@/lib/art/figure/base";
 import { KK_H, KK_PART_DRAW, KK_W, drawPlinth } from "./knickknack";
 import { PART_DRAW } from "./parts";
 

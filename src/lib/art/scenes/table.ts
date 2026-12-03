@@ -3,13 +3,13 @@
  * craft clutter on it. The client squashes and rotates it, so it carries no directional
  * light; light is added as a fixed overlay on screen.
  */
-import { ellipseD, linear, polyD, polyline, rings, smoothD, spokes } from "../core/engrave";
-import { NIGHT, PAPER, inkOf } from "../core/ink";
-import { type Pt, add, clamp, lerp, lerpPt, rad, smoothstep } from "../core/math";
-import { bottleCap, stitches, tape } from "../core/materials";
-import { Pen } from "../core/pen";
-import { Sheet } from "../core/svg";
-import { spineShape } from "../parts/shared";
+import { ellipseD, linear, polyD, polyline, rings, smoothD, spokes } from "@/lib/art/core/engrave";
+import { NIGHT, PAPER, inkOf } from "@/lib/art/core/ink";
+import { type Pt, add, clamp, lerp, lerpPt, rad, smoothstep } from "@/lib/art/core/math";
+import { bottleCap, stitches, tape } from "@/lib/art/core/materials";
+import { Pen } from "@/lib/art/core/pen";
+import { Sheet } from "@/lib/art/core/svg";
+import { spineShape } from "@/lib/art/parts/shared";
 
 export const TABLE_SIZE = 1000;
 const C: Pt = [500, 500];

@@ -1,9 +1,9 @@
 /** The Newsprint Witch — pasted newspaper, an old tee, a tattered skirt, a twig broom. */
-import { ellipseD, linear, polyD, polyline, rings, smoothD, spokes } from "../core/engrave";
-import { NIGHT, PAPER, inkOf } from "../core/ink";
-import { type Pt, add, clamp, cylinderTone, lerp, lerpPt, qbez, smoothstep } from "../core/math";
-import { bottleCap, newsprintLayer, stitches, strawTuft } from "../core/materials";
-import { A, type PartCtx, faceMatrix } from "../figure/anchors";
+import { ellipseD, linear, polyD, polyline, rings, smoothD, spokes } from "@/lib/art/core/engrave";
+import { NIGHT, PAPER, inkOf } from "@/lib/art/core/ink";
+import { type Pt, add, clamp, cylinderTone, lerp, lerpPt, qbez, smoothstep } from "@/lib/art/core/math";
+import { bottleCap, newsprintLayer, stitches, strawTuft } from "@/lib/art/core/materials";
+import { A, type PartCtx, faceMatrix } from "@/lib/art/figure/anchors";
 import { emptyEyes, folds, profileAcross, profileDown, profilePts, spineShape } from "./shared";
 
 const YARN = inkOf("#4a4052");

@@ -1,4 +1,4 @@
-import type { Pt } from "../core/math";
+import type { Pt } from "@/lib/art/core/math";
 
 /**
  * The shelf canvas every knick-knack part is drawn on. It uses the same units as the

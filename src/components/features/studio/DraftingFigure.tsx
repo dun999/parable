@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { defaultLookFor, shuffleFor } from "@/lib/make/design";
 import { KIND_LABEL, type MakeKind } from "@/lib/make/kind";
-import { FigurePreview } from "../FigurePreview";
+import { FigurePreview } from "@/components/features/FigurePreview";
 
 const LINES: Record<MakeKind, string[]> = {
   costume: ["Matching parts to your materials", "Sizing every piece to you", "Working out the cuts", "Writing the build steps", "Checking it's safe to wear"],

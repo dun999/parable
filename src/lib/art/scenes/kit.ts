@@ -1,10 +1,10 @@
 /** Scene building blocks: moon, clouds, hills, trees, pumpkins, stones, bats, grass. */
-import { type Field, ellipseD, linear, polyD, polyline, rings, smoothD, spokes } from "../core/engrave";
-import { type Ink, NIGHT, PAPER, inkOf } from "../core/ink";
-import { type Box, type Pt, clamp, lerp, lerpPt, qbez, smoothstep } from "../core/math";
-import type { Pen } from "../core/pen";
-import { PathWriter } from "../core/svg";
-import { bulge, spineShape } from "../parts/shared";
+import { type Field, ellipseD, linear, polyD, polyline, rings, smoothD, spokes } from "@/lib/art/core/engrave";
+import { type Ink, NIGHT, PAPER, inkOf } from "@/lib/art/core/ink";
+import { type Box, type Pt, clamp, lerp, lerpPt, qbez, smoothstep } from "@/lib/art/core/math";
+import type { Pen } from "@/lib/art/core/pen";
+import { PathWriter } from "@/lib/art/core/svg";
+import { bulge, spineShape } from "@/lib/art/parts/shared";
 
 export const MOON = inkOf("#efe3c4");
 export const HILL = inkOf("#7f8aa6");

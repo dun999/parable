@@ -1,4 +1,4 @@
-import type { PartDraw } from "../figure/anchors";
+import type { PartDraw } from "@/lib/art/figure/anchors";
 import { boxbotArms, boxbotHead, boxbotJetpack, boxbotLegs, boxbotTorso } from "./boxbot";
 import { knightCape, knightCuirass, knightGreaves, knightHelm, knightSword, knightVambraces } from "./knight";
 import { scarecrowFlannel, scarecrowJeans, scarecrowLantern, scarecrowSack, scarecrowSleeves } from "./scarecrow";

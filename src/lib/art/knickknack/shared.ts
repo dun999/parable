@@ -1,11 +1,11 @@
 /** Helpers shared by the knick-knack parts: boxes, openings that glow, ellipse arcs, shadows. */
-import { type Field, ellipseD, linear, polyD, quad, quadV } from "../core/engrave";
-import { NIGHT } from "../core/ink";
-import { type Box, type Pt, clamp, lerp, lerpPt } from "../core/math";
-import { rightRim } from "../core/materials";
-import type { Pen } from "../core/pen";
-import type { PartCtx } from "../figure/anchors";
-import { ao } from "../parts/shared";
+import { type Field, ellipseD, linear, polyD, quad, quadV } from "@/lib/art/core/engrave";
+import { NIGHT } from "@/lib/art/core/ink";
+import { type Box, type Pt, clamp, lerp, lerpPt } from "@/lib/art/core/math";
+import { rightRim } from "@/lib/art/core/materials";
+import type { Pen } from "@/lib/art/core/pen";
+import type { PartCtx } from "@/lib/art/figure/anchors";
+import { ao } from "@/lib/art/parts/shared";
 import { GLOW } from "./anchors";
 
 export const mix = (a: string, pct: number, b: string): string => `color-mix(in oklab,${a} ${pct}%,${b})`;

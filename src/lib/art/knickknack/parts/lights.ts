@@ -2,14 +2,14 @@
  * Battery lights. They draw last, over everything, so every glow here is a soft low-opacity
  * layer: the openings in the body light up through GLOW, not through paint laid over them.
  */
-import { ellipseD, polyD, polyline, quad, smoothD } from "../../core/engrave";
-import { NIGHT, PAPER } from "../../core/ink";
-import { type Pt, add, clamp, lerp, lerpPt } from "../../core/math";
-import { tape } from "../../core/materials";
-import { PathWriter } from "../../core/svg";
-import type { PartCtx } from "../../figure/anchors";
-import { KA } from "../anchors";
-import { arcPts, mix, onCyl, softGlow } from "../shared";
+import { ellipseD, polyD, polyline, quad, smoothD } from "@/lib/art/core/engrave";
+import { NIGHT, PAPER } from "@/lib/art/core/ink";
+import { type Pt, add, clamp, lerp, lerpPt } from "@/lib/art/core/math";
+import { tape } from "@/lib/art/core/materials";
+import { PathWriter } from "@/lib/art/core/svg";
+import type { PartCtx } from "@/lib/art/figure/anchors";
+import { KA } from "@/lib/art/knickknack/anchors";
+import { arcPts, mix, onCyl, softGlow } from "@/lib/art/knickknack/shared";
 
 const TILT = 0.226;
 

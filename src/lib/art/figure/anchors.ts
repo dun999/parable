@@ -1,6 +1,6 @@
-import type { Pt } from "../core/math";
-import type { Ink } from "../core/ink";
-import type { Pen } from "../core/pen";
+import type { Pt } from "@/lib/art/core/math";
+import type { Ink } from "@/lib/art/core/ink";
+import type { Pen } from "@/lib/art/core/pen";
 
 /** Every costume part is drawn on this canvas against these anchors. */
 export const FIG_W = 400;

@@ -1,12 +1,12 @@
 /** Newsprint Pumpkin: papier-mâché over a balloon, painted, carved; a twisted card-tube stem. */
-import { type Field, ellipseD, polyD, polyline, roughen, smoothD } from "../../core/engrave";
-import { NIGHT } from "../../core/ink";
-import { type Pt, add, clamp, lambert, lerp, lerpPt, qbez, smoothstep } from "../../core/math";
-import { newsprintLayer } from "../../core/materials";
-import type { PartCtx } from "../../figure/anchors";
-import { spineShape } from "../../parts/shared";
-import { GLOW, KA } from "../anchors";
-import { contactShadow, glowOpening, mix } from "../shared";
+import { type Field, ellipseD, polyD, polyline, roughen, smoothD } from "@/lib/art/core/engrave";
+import { NIGHT } from "@/lib/art/core/ink";
+import { type Pt, add, clamp, lambert, lerp, lerpPt, qbez, smoothstep } from "@/lib/art/core/math";
+import { newsprintLayer } from "@/lib/art/core/materials";
+import type { PartCtx } from "@/lib/art/figure/anchors";
+import { spineShape } from "@/lib/art/parts/shared";
+import { GLOW, KA } from "@/lib/art/knickknack/anchors";
+import { contactShadow, glowOpening, mix } from "@/lib/art/knickknack/shared";
 
 // ─── The pumpkin surface ─────────────────────────────────────────────────────
 
