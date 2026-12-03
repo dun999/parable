@@ -12,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   analyzeMaterials: vi.fn(),
 }));
 
+vi.mock("@/lib/env", () => ({ env: {} }));
 vi.mock("@/lib/auth", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/db", () => ({ db: { materialAnalysis: { create: mocks.createAnalysis } } }));
 vi.mock("@/lib/ai/materialAnalysis", () => ({ analyzeMaterials: mocks.analyzeMaterials }));

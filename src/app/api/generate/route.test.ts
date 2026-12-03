@@ -19,6 +19,7 @@ const mocks = vi.hoisted(() => ({
   generateKnickknack: vi.fn(),
 }));
 
+vi.mock("@/lib/env", () => ({ env: {} }));
 vi.mock("@/lib/auth", () => ({ auth: mocks.auth }));
 vi.mock("@/lib/db", () => ({
   db: {
