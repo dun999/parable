@@ -27,14 +27,27 @@ const ERRORS: Record<string, string> = {
 };
 
 /** Only paths on this site: a sign-in link must never bounce anyone to another origin. */
-function safeCallback(url: string | undefined): string {
-  return url && url.startsWith("/") && !url.startsWith("//") && !url.startsWith("/\\") ? url : "/design";
-}
+const isLocalPath = (url: string) => url.startsWith("/") && !url.startsWith("//") && !url.startsWith("/\\");
+
+/**
+ * A query param is a string, an array when its key repeats, or missing. Anything but one
+ * local path sends the reader to the studio afterwards; an error that isn't one string
+ * shows the default message.
+ */
+const SignInParamsSchema = z.object({
+  callbackUrl: z.string().refine(isLocalPath).catch("/design"),
+  error: z.string().optional().catch("Default"),
+});
+
+/** Own keys only, so "constructor" or "__proto__" read as an unknown code. */
+const errorMessage = (code: string | undefined): string | null =>
+  code ? (Object.hasOwn(ERRORS, code) ? ERRORS[code] : ERRORS.Default) : null;
 
 const EmailSchema = z.string().trim().email().max(254);
 
-export default async function SignInPage({ searchParams }: { searchParams: { callbackUrl?: string; error?: string } }) {
-  const callbackUrl = safeCallback(searchParams.callbackUrl);
+export default async function SignInPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
+  const { callbackUrl, error } = SignInParamsSchema.parse(searchParams);
+  const message = errorMessage(error);
   const session = await auth();
   if (session) redirect(callbackUrl);
 
@@ -46,9 +59,9 @@ export default async function SignInPage({ searchParams }: { searchParams: { cal
           <Heading level={1} size="h2" className="mt-6">Sign in</Heading>
           <p className="mt-3 max-w-sm text-body text-ink-body">Keep your designs in one place and see how much you&apos;ve kept from landfill.</p>
 
-          {searchParams.error && (
+          {message && (
             <p className="mt-6 max-w-sm rounded-lg border border-danger/50 px-4 py-3 text-small text-danger" role="alert">
-              {ERRORS[searchParams.error] ?? ERRORS.Default}
+              {message}
             </p>
           )}
 
