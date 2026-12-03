@@ -7,8 +7,10 @@ const mocks = vi.hoisted(() => ({
   userCreate: vi.fn(),
   cookieSet: vi.fn(),
   headers: new Headers(),
+  env: {} as { AUTH_URL?: string; NEXTAUTH_URL?: string },
 }));
 
+vi.mock("@/lib/env", () => ({ env: mocks.env }));
 vi.mock("@/lib/db", () => ({ db: { user: { create: mocks.userCreate } } }));
 vi.mock("next/headers", () => ({
   headers: () => mocks.headers,
@@ -37,7 +39,7 @@ describe("startGuestSession", () => {
     mocks.userCreate.mockReset().mockResolvedValue({ id: "u1" });
     mocks.cookieSet.mockReset();
     mocks.headers = new Headers({ "x-forwarded-for": "203.0.113.7" });
-    vi.stubEnv("NEXTAUTH_URL", "http://localhost:3200");
+    mocks.env.NEXTAUTH_URL = "http://localhost:3200";
   });
 
   it("creates a guest with a session and sets the session cookie to the same token", async () => {
@@ -67,7 +69,7 @@ describe("startGuestSession", () => {
   });
 
   it("sets a secure cookie on the https site", async () => {
-    vi.stubEnv("NEXTAUTH_URL", "https://useparable.xyz");
+    mocks.env.NEXTAUTH_URL = "https://useparable.xyz";
     await startGuestSession();
     expect(mocks.cookieSet.mock.calls[0]![0]).toBe("__Secure-authjs.session-token");
     expect(mocks.cookieSet.mock.calls[0]![2].secure).toBe(true);

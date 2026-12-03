@@ -3,6 +3,7 @@ import { PARTS, PRESETS, PRESET_BY_ID, type CostumeId } from "@/lib/costume/cata
 import * as kk from "@/lib/knickknack/catalog";
 import { renderBaseSvg, renderFigureSvg, renderKnickknackSvg, renderPartSvg, renderPlinthSvg } from "@/lib/art/render";
 import { SCENES } from "@/lib/art/scenes";
+import { env } from "@/lib/env";
 
 /**
  * Engraved artwork, generated from code at build time.
@@ -50,7 +51,7 @@ function render(slug: string[]): string | null {
 // a new URL and the long cache never serves an old one. In development the drawings change
 // on every save, so they are never cached there.
 const CACHE_CONTROL =
-  process.env.NODE_ENV === "production" ? "public, max-age=86400, s-maxage=31536000, stale-while-revalidate=604800" : "no-store";
+  env.NODE_ENV === "production" ? "public, max-age=86400, s-maxage=31536000, stale-while-revalidate=604800" : "no-store";
 
 export function GET(_req: Request, { params }: { params: { slug: string[] } }): NextResponse {
   const svg = render(params.slug);

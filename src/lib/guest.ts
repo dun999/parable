@@ -1,6 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { cookies, headers } from "next/headers";
 import { db } from "@/lib/db";
+import { env } from "@/lib/env";
 import { clientKey, rateLimit } from "@/lib/rateLimit";
 
 /**
@@ -19,8 +20,8 @@ const GUESTS_PER_HOUR = 5; // per visitor, so nobody can mint accounts in bulk
  * `__Secure-` when the site runs on https: judged by AUTH_URL / NEXTAUTH_URL when set (they
  * override the request URL), otherwise by the protocol the request arrived on.
  */
-export function sessionCookieName(env: Record<string, string | undefined> = process.env, protocol = "http"): string {
-  const base = env.AUTH_URL ?? env.NEXTAUTH_URL;
+export function sessionCookieName(site: { AUTH_URL?: string; NEXTAUTH_URL?: string } = env, protocol = "http"): string {
+  const base = site.AUTH_URL ?? site.NEXTAUTH_URL;
   const secure = base ? base.startsWith("https://") : protocol === "https";
   return `${secure ? "__Secure-" : ""}authjs.session-token`;
 }
@@ -38,7 +39,7 @@ export async function startGuestSession(now = Date.now()): Promise<GuestResult> 
   await db.user.create({ data: { name: GUEST_NAME, sessions: { create: { sessionToken, expires } } } });
 
   const protocol = h.get("x-forwarded-proto")?.split(",")[0]?.trim() ?? "http";
-  const name = sessionCookieName(process.env, protocol);
+  const name = sessionCookieName(env, protocol);
   cookies().set(name, sessionToken, { httpOnly: true, sameSite: "lax", path: "/", secure: name.startsWith("__Secure-"), expires });
   return { ok: true };
 }

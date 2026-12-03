@@ -8,6 +8,8 @@ const envSchema = z.object({
 
   // NextAuth
   NEXTAUTH_URL: z.string().url().optional(),
+  // Auth.js's newer name for NEXTAUTH_URL; it wins when both are set
+  AUTH_URL: z.string().url().optional(),
   NEXTAUTH_SECRET: z.string().min(1),
 
   // OAuth
@@ -55,8 +57,8 @@ function validateEnv(): Env {
       throw new Error("Invalid environment variables");
     }
   }
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- validated above
-  return (parsed.success ? parsed.data : (process.env as any)) as Env;
+  // Outside production the app keeps running on the raw values, without the defaults.
+  return parsed.success ? parsed.data : (process.env as unknown as Env);
 }
 
 export const env = validateEnv();

@@ -1,5 +1,6 @@
 import { type NextRequest, NextResponse } from "next/server";
 import sharp from "sharp";
+import { env } from "@/lib/env";
 import type { ApiResponse } from "@/lib/types";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -60,7 +61,7 @@ export async function POST(req: NextRequest): Promise<NextResponse<ApiResponse<U
       }
 
       // Use Vercel Blob if token available, otherwise store as data URL for dev
-      const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
+      const blobToken = env.BLOB_READ_WRITE_TOKEN;
       let url: string;
 
       if (blobToken) {

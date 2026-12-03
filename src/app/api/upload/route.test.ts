@@ -1,10 +1,11 @@
 // @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import sharp from "sharp";
 import { POST } from "./route";
 
-const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
+// No Blob store, so the local fallback runs and images come back inline.
+vi.mock("@/lib/env", () => ({ env: { BLOB_READ_WRITE_TOKEN: undefined } }));
 
 function upload(files: File[]) {
   const form = new FormData();
@@ -18,16 +19,6 @@ async function png(width = 40, height = 30): Promise<File> {
 }
 
 describe("POST /api/upload", () => {
-  beforeEach(() => {
-    // Exercise the local fallback: no Blob store, so images come back inline.
-    delete process.env.BLOB_READ_WRITE_TOKEN;
-  });
-
-  afterEach(() => {
-    if (blobToken === undefined) delete process.env.BLOB_READ_WRITE_TOKEN;
-    else process.env.BLOB_READ_WRITE_TOKEN = blobToken;
-  });
-
   it("returns each photo as an inline JPEG when no Blob store is set", async () => {
     const res = await upload([await png(), await png(20, 20)]);
     expect(res.status).toBe(200);
