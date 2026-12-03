@@ -8,7 +8,7 @@ import type { AnyLook } from "@/lib/make/catalog";
 import { parseLook } from "@/lib/make/design";
 import { type MakeKind, MakeKindSchema, isMakeKind } from "@/lib/make/kind";
 import { parseJson, savedLook } from "@/lib/make/saved";
-import { SessionIdSchema } from "@/lib/schemas";
+import { DesignIdSchema, SessionIdSchema } from "@/lib/schemas";
 import type { ApiResponse, MeasurementsInput } from "@/lib/types";
 
 const SaveLookSchema = z.object({
@@ -41,11 +41,13 @@ export async function PATCH(
       );
     }
     const { kind, sessionId } = parsed.data;
+    const id = DesignIdSchema.safeParse(params.id);
+    if (!id.success) return notFound();
     const session = await auth();
     const userId = session?.user?.id ?? null;
 
     const design = await db.costumeDesign.findUnique({
-      where: { id: params.id },
+      where: { id: id.data },
       select: { id: true, userId: true, sessionId: true, kind: true },
     });
     // Same answer for "missing" and "not yours", so ids can't be probed.
@@ -70,7 +72,7 @@ export async function PATCH(
   }
 }
 
-export interface SavedDesign {
+interface SavedDesign {
   id: string;
   kind: MakeKind;
   name: string;
@@ -98,11 +100,13 @@ const isObj = (x: unknown) => !!x && typeof x === "object";
 /** Open a saved design: its owner (user or browser session) or anyone when it's public. */
 export async function GET(req: NextRequest, { params }: { params: { id: string } }): Promise<NextResponse<ApiResponse<SavedDesign>>> {
   try {
+    const id = DesignIdSchema.safeParse(params.id);
+    if (!id.success) return notFound();
     const sessionId = SessionIdSchema.safeParse(req.nextUrl.searchParams.get("sessionId")).data ?? null;
     const session = await auth();
     const userId = session?.user?.id ?? null;
     const d = await db.costumeDesign.findUnique({
-      where: { id: params.id },
+      where: { id: id.data },
       include: { measurements: true, materialAnalysis: { select: { identifiedMaterialsJson: true } } },
     });
     const owns = !!d && ((userId !== null && d.userId === userId) || (sessionId !== null && d.sessionId === sessionId));

@@ -96,6 +96,13 @@ describe("PUT /api/designs/[id]/share", () => {
     expect(mocks.update).not.toHaveBeenCalled();
   });
 
+  it("answers an id that can't be a design with the same 404, without a lookup", async () => {
+    const res = await put("x".repeat(101), { isPublic: true, sessionId: "s1" });
+    expect(res.status).toBe(404);
+    expect((await res.json()).error.code).toBe("NOT_FOUND");
+    expect(mocks.findUnique).not.toHaveBeenCalled();
+  });
+
   it("answers with a plain error when the database fails", async () => {
     mocks.findUnique.mockRejectedValue(new Error("disk full"));
     const res = await put("d1", { isPublic: true, sessionId: "s1" });

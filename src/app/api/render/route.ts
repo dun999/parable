@@ -6,7 +6,7 @@ import { RenderUnavailableError, renderLook } from "@/lib/ai/lookRender";
 import { parseLook } from "@/lib/make/design";
 import { MakeKindSchema } from "@/lib/make/kind";
 import { clientKey, rateLimit } from "@/lib/rateLimit";
-import { SessionIdSchema } from "@/lib/schemas";
+import { DesignIdSchema, SessionIdSchema } from "@/lib/schemas";
 import type { ApiResponse } from "@/lib/types";
 
 const RenderRequestSchema = z.object({
@@ -15,7 +15,7 @@ const RenderRequestSchema = z.object({
   look: z.unknown(),
   sessionId: SessionIdSchema,
   /** When set and owned by the caller, the image is saved on the design. */
-  designId: z.string().min(1).max(100).optional(),
+  designId: DesignIdSchema.optional(),
 });
 
 /** Used when there is no saved design to take the name from. */

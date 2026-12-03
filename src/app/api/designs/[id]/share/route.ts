@@ -2,7 +2,7 @@ import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { SessionIdSchema } from "@/lib/schemas";
+import { DesignIdSchema, SessionIdSchema } from "@/lib/schemas";
 import type { ApiResponse } from "@/lib/types";
 
 const ShareSchema = z.object({
@@ -46,10 +46,13 @@ export async function PUT(
     }
 
     const { isPublic, sessionId } = parsed.data;
-    const design = await db.costumeDesign.findUnique({
-      where: { id: params.id },
-      select: { id: true, userId: true, sessionId: true, wasteDivertedKg: true },
-    });
+    const id = DesignIdSchema.safeParse(params.id);
+    const design = id.success
+      ? await db.costumeDesign.findUnique({
+          where: { id: id.data },
+          select: { id: true, userId: true, sessionId: true, wasteDivertedKg: true },
+        })
+      : null;
     // A design that belongs to an account answers to that account only, even on a shared browser.
     const owns = !!design && (design.userId ? design.userId === userId : design.sessionId === sessionId);
     // Same answer for "missing" and "not yours", so ids can't be probed.

@@ -56,6 +56,12 @@ describe("PATCH /api/designs/[id]", () => {
     expect(mocks.update).not.toHaveBeenCalled();
   });
 
+  it("answers an id that can't be a design with the same 404, without a lookup", async () => {
+    const res = await patch("x".repeat(101), { look, sessionId: "s1" });
+    expect(res.status).toBe(404);
+    expect(mocks.findUnique).not.toHaveBeenCalled();
+  });
+
   it("rejects an invalid look before touching the database", async () => {
     const res = await patch("d1", { look: { parts: {}, colors: {} }, sessionId: "s1" });
     expect(res.status).toBe(400);
@@ -155,5 +161,12 @@ describe("GET /api/designs/[id]", () => {
     expect((await get("d1", "someone-else")).status).toBe(404);
     mocks.findUnique.mockResolvedValueOnce(null);
     expect((await get("nope")).status).toBe(404);
+  });
+
+  it("answers an id that can't be a design with the same 404, without a lookup", async () => {
+    const res = await get("x".repeat(101), "s1");
+    expect(res.status).toBe(404);
+    expect((await res.json()).error.code).toBe("NOT_FOUND");
+    expect(mocks.findUnique).not.toHaveBeenCalled();
   });
 });

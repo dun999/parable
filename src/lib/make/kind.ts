@@ -6,11 +6,14 @@ export type MakeKind = "costume" | "knickknack";
 export const MAKE_KINDS = ["costume", "knickknack"] as const satisfies readonly MakeKind[];
 export const DEFAULT_KIND: MakeKind = "costume";
 
-/** Request field: optional, defaults to "costume" so older clients keep working. */
-export const MakeKindSchema = z.enum(MAKE_KINDS).default(DEFAULT_KIND);
+const KindSchema = z.enum(MAKE_KINDS);
 
+/** Request field: optional, defaults to "costume" so older clients keep working. */
+export const MakeKindSchema = KindSchema.default(DEFAULT_KIND);
+
+/** For values from URLs and the database: only the known kinds pass. */
 export function isMakeKind(v: unknown): v is MakeKind {
-  return v === "costume" || v === "knickknack";
+  return KindSchema.safeParse(v).success;
 }
 
 /** `?make=` value → kind; anything unknown is a costume. */
