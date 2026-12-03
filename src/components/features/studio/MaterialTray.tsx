@@ -103,7 +103,7 @@ export function MaterialTray({ photos, onPhotos, onScan, status, error, material
         <input {...getInputProps()} />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={artUrl("/art/scene/bin.svg")} alt="" aria-hidden="true" className={cn("pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover object-center", photos.length ? "opacity-[0.06]" : "opacity-[0.14]")} />
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_45%,transparent_15%,#18150f_80%)]" />
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_45%,transparent_15%,theme(colors.ground.raised)_80%)]" />
 
         {photos.length === 0 ? (
           <div className="text-center">
@@ -189,7 +189,7 @@ export function MaterialTray({ photos, onPhotos, onScan, status, error, material
               return (
                 <li key={m.id}>
                   <Chip title={[m.texture !== "unknown" && m.texture, m.estimatedQuantity !== "some" && m.estimatedQuantity].filter(Boolean).join(", ") || undefined}>
-                    <span className="h-4 w-4 shrink-0 rounded-full border border-ink/25" style={{ backgroundColor: swatch ?? "#3b3529" }} aria-hidden="true" />
+                    <span className={cn("h-4 w-4 shrink-0 rounded-full border border-ink/25", !swatch && "bg-ink/15")} style={swatch ? { backgroundColor: swatch } : undefined} aria-hidden="true" />
                     <span>{m.name}</span>
                     {tag && <span className="text-caption text-ink-muted">{tag}</span>}
                     <button

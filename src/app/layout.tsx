@@ -34,6 +34,7 @@ const fell = localFont({
 });
 
 export const viewport: Viewport = {
+  // the `ground` token from tailwind.config.ts: metadata takes a literal colour
   themeColor: "#100e0b",
   colorScheme: "dark",
 };

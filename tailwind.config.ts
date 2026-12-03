@@ -10,9 +10,7 @@ const ground = { DEFAULT: "#100e0b", raised: "#18150f" };
 const accent = { DEFAULT: "#d9702e", hover: "#e8843f" };
 
 const config: Config = {
-  darkMode: "class",
   content: [
-    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],

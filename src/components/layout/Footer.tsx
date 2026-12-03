@@ -56,7 +56,7 @@ export function Footer() {
       </Container>
 
       {/* the link columns sit in the scene's empty night sky */}
-      <div className="relative bg-[linear-gradient(180deg,#100e0b_0%,#11111d_30%,#141430_62%,#10150f_100%)]">
+      <div className="relative bg-[linear-gradient(180deg,theme(colors.ground.DEFAULT)_0%,#11111d_30%,#141430_62%,#10150f_100%)]">
         <Container className="relative z-10 grid grid-cols-2 gap-x-6 gap-y-10 pt-12 lg:grid-cols-12 lg:pt-14">
           <div className="col-span-2 lg:col-span-6">
             <Link href="/" className="inline-flex items-center gap-3 rounded-lg" aria-label="Parable, home" data-brand>

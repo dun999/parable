@@ -49,7 +49,7 @@ export default async function HomePage() {
     <>
       {/* ── Hero: the work table is the image ─────────────────────────────── */}
       <section className="relative isolate overflow-hidden">
-        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_78%_18%,#1b1a30_0%,#121120_45%,#100e0b_80%)]" />
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_78%_18%,#1b1a30_0%,#121120_45%,theme(colors.ground.DEFAULT)_80%)]" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={artUrl("/art/scene/hero-sky.svg")}

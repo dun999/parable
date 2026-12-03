@@ -6,7 +6,7 @@ import { type AnyLook, NONE, anyPart, catalogFor } from "@/lib/make/catalog";
 import { GLOW_POTS, PAINT_POTS, PALETTES, colorWord, nearColor } from "@/lib/make/colors";
 import { shuffleFor } from "@/lib/make/design";
 import type { MakeKind } from "@/lib/make/kind";
-import { sameLook, withColor, withPaletteIn, withPart } from "@/lib/make/look";
+import { defaultColorsFor, sameLook, withColor, withPaletteIn, withPart } from "@/lib/make/look";
 import { Button } from "@/components/ui/Button";
 import { Label } from "@/components/ui/Label";
 import { Swatch } from "@/components/ui/Swatch";
@@ -109,7 +109,7 @@ export function Customizer({ kind = "costume", look, onChange, binColors = [], o
   const current = look.parts[active] ?? NONE;
   const def = anyPart(current);
   const options = cat.partsForSlot(active);
-  const colors = look.colors[active] ?? { main: "#888888", trim: "#444444" };
+  const colors = look.colors[active] ?? defaultColorsFor(current);
   const optional = cat.optionalSlots.includes(active);
   const bin = binColors.map((c) => c.toLowerCase());
   const changed = !!original && !sameLook(look, original);

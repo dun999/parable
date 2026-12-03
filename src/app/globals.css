@@ -3,12 +3,12 @@
 @tailwind utilities;
 
 @layer base {
+  /* the tokens from tailwind.config.ts, for the rules below that aren't utilities */
   :root {
-    --ground: #100e0b;
-    --ground-raised: #18150f;
-    --ink: #efe3c8;
-    --ink-body: #c2b8a3;
-    --accent: #d9702e;
+    --ground: theme(colors.ground.DEFAULT);
+    --ink: theme(colors.ink.DEFAULT);
+    --ink-body: theme(colors.ink.body);
+    --accent: theme(colors.accent.DEFAULT);
   }
 
   * { @apply border-line; }
@@ -31,7 +31,7 @@
 
   :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-  ::selection { background-color: rgba(217, 112, 46, 0.4); color: var(--ink); }
+  ::selection { background-color: theme(colors.accent.DEFAULT / 40%); color: var(--ink); }
 
   ::-webkit-scrollbar { width: 8px; }
   ::-webkit-scrollbar-track { background: var(--ground); }
@@ -51,12 +51,6 @@
     transition: text-decoration-color 150ms, color 150ms;
   }
   .link-underline:hover, .link-underline:focus-visible { text-decoration-color: currentColor; }
-
-  /* Ink-on-night vignette used behind full-bleed art */
-  .vignette {
-    background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent 40%, rgba(11, 10, 8, 0.85) 100%);
-  }
-
 }
 
 /* Inline part layers: only painted strokes take the pointer, so lower layers stay clickable */
