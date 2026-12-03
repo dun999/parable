@@ -33,7 +33,7 @@ const fell = localFont({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#0a0a0f",
+  themeColor: "#100e0b",
   colorScheme: "dark",
 };
 
@@ -57,7 +57,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${geist.variable} ${geistMono.variable} ${fell.variable}`}>
-      <body className="grain min-h-screen bg-night text-bone antialiased">
+      <body className="min-h-screen bg-ground text-ink-body antialiased">
         <SessionProvider>
           <div className="flex min-h-screen flex-col">
             <Header />
@@ -67,7 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Toaster
             position="top-right"
             toastOptions={{
-              className: "!bg-night-deep !text-bone !border !border-bone/10 !rounded-md !shadow-2xl",
+              className: "!bg-ground-raised !text-ink !border !border-line-strong !rounded-lg !shadow-xl",
             }}
           />
         </SessionProvider>

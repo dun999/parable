@@ -4,86 +4,61 @@
 
 @layer base {
   :root {
-    --night: #0a0a0f;
-    --bone: #ece8f2;
-    --ember: #f97316;
-    --plum: #a855f7;
-    --moss: #22c55e;
+    --ground: #100e0b;
+    --ground-raised: #18150f;
+    --ink: #efe3c8;
+    --ink-body: #c2b8a3;
+    --accent: #d9702e;
   }
 
-  * { @apply border-bone/10; }
+  * { @apply border-line; }
 
-  html { @apply scroll-smooth; }
+  html {
+    @apply scroll-smooth;
+    /* anchors land below the fixed header */
+    scroll-padding-top: 5rem;
+  }
 
   body {
-    background-color: var(--night);
-    color: var(--bone);
+    background-color: var(--ground);
+    color: var(--ink-body);
     font-feature-settings: "rlig" 1, "calt" 1;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Accent words inside display headings: the serif's italic, in ember */
-  .font-display em { font-style: italic; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p, li, dd, figcaption { text-wrap: pretty; }
 
-  :focus-visible { outline: 2px solid rgba(249, 115, 22, 0.6); outline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-  ::selection { background-color: rgba(249, 115, 22, 0.35); color: #fff; }
+  ::selection { background-color: rgba(217, 112, 46, 0.4); color: var(--ink); }
 
-  ::-webkit-scrollbar { width: 6px; }
-  ::-webkit-scrollbar-track { background: var(--night); }
-  ::-webkit-scrollbar-thumb { background: #2a2836; border-radius: 3px; }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--ground); }
+  ::-webkit-scrollbar-thumb { background: #2e2a22; border-radius: 8px; }
 }
 
 @layer utilities {
-  /* Film grain over the whole page */
-  .grain::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    pointer-events: none;
-    z-index: 9999;
-    opacity: 0.07;
-    mix-blend-mode: overlay;
-  }
+  /* Numbers that line up: measurements, kg, hours, counts */
+  .nums { font-variant-numeric: tabular-nums lining-nums; }
 
-  /* Orange → purple accent text */
-  .text-gradient {
-    background-image: linear-gradient(90deg, #fb923c 0%, #f97316 35%, #c084fc 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  /* Secondary action: plain text that underlines on hover */
+  .link-underline {
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+    transition: text-decoration-color 150ms, color 150ms;
   }
-
-  /* Stitched seam — the Frankenstein motif */
-  .stitch-h {
-    height: 2px;
-    background-image: repeating-linear-gradient(90deg, rgba(249,115,22,0.7) 0 8px, transparent 8px 14px);
-  }
-  .stitch-v {
-    width: 2px;
-    background-image: repeating-linear-gradient(180deg, rgba(249,115,22,0.7) 0 8px, transparent 8px 14px);
-  }
+  .link-underline:hover, .link-underline:focus-visible { text-decoration-color: currentColor; }
 
   /* Ink-on-night vignette used behind full-bleed art */
   .vignette {
-    background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent 40%, rgba(5, 5, 8, 0.85) 100%);
+    background: radial-gradient(ellipse 80% 70% at 50% 45%, transparent 40%, rgba(11, 10, 8, 0.85) 100%);
   }
 
-  /* Hand-drawn underline for inline links */
-  .ink-link {
-    background-image: linear-gradient(currentColor, currentColor);
-    background-size: 0% 1px;
-    background-position: 0 100%;
-    background-repeat: no-repeat;
-    transition: background-size 400ms cubic-bezier(.2,.8,.2,1), color 200ms;
-  }
-  .ink-link:hover { background-size: 100% 1px; }
-
-  .pixelated {
-    image-rendering: pixelated;
-    shape-rendering: crispEdges;
-  }
+  /* Legacy: the pixel-art sprite on the old sign-in page (removed with it) */
+  .pixelated { image-rendering: pixelated; shape-rendering: crispEdges; }
 }
 
 /* Geist fonts from local files */
@@ -95,12 +70,12 @@
   font-display: swap;
 }
 
-/* Inline costume layers: only painted strokes take the pointer, so lower layers stay clickable */
+/* Inline part layers: only painted strokes take the pointer, so lower layers stay clickable */
 .fig-layer svg { width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .fig-layer svg path { pointer-events: visiblePainted; }
-.fig-layer-lit { filter: drop-shadow(0 0 1px rgba(255, 170, 90, 0.9)) drop-shadow(0 0 10px rgba(249, 115, 22, 0.45)); }
+.fig-layer-lit { filter: drop-shadow(0 0 1px rgba(239, 227, 200, 0.9)) drop-shadow(0 0 1px rgba(239, 227, 200, 0.6)); }
 
-/* Registered so recoloring a part fades instead of snapping */
+/* Registered so recolouring a part fades instead of snapping */
 @property --head-main { syntax: "<color>"; inherits: true; initial-value: #888; }
 @property --head-trim { syntax: "<color>"; inherits: true; initial-value: #444; }
 @property --torso-main { syntax: "<color>"; inherits: true; initial-value: #888; }
@@ -113,12 +88,23 @@
 @property --back-trim { syntax: "<color>"; inherits: true; initial-value: #444; }
 @property --prop-main { syntax: "<color>"; inherits: true; initial-value: #888; }
 @property --prop-trim { syntax: "<color>"; inherits: true; initial-value: #444; }
+/* Knick-knack slots. --light-main starts dark: windows only glow once a light is chosen. */
+@property --body-main { syntax: "<color>"; inherits: true; initial-value: #888; }
+@property --body-trim { syntax: "<color>"; inherits: true; initial-value: #444; }
+@property --top-main { syntax: "<color>"; inherits: true; initial-value: #888; }
+@property --top-trim { syntax: "<color>"; inherits: true; initial-value: #444; }
+@property --decor-main { syntax: "<color>"; inherits: true; initial-value: #888; }
+@property --decor-trim { syntax: "<color>"; inherits: true; initial-value: #444; }
+@property --light-main { syntax: "<color>"; inherits: true; initial-value: #0e0c0a; }
+@property --light-trim { syntax: "<color>"; inherits: true; initial-value: #444; }
 .figure-colors {
   transition: --head-main 450ms, --head-trim 450ms, --torso-main 450ms, --torso-trim 450ms, --arms-main 450ms, --arms-trim 450ms,
-    --legs-main 450ms, --legs-trim 450ms, --back-main 450ms, --back-trim 450ms, --prop-main 450ms, --prop-trim 450ms;
+    --legs-main 450ms, --legs-trim 450ms, --back-main 450ms, --back-trim 450ms, --prop-main 450ms, --prop-trim 450ms,
+    --body-main 450ms, --body-trim 450ms, --top-main 450ms, --top-trim 450ms, --decor-main 450ms, --decor-trim 450ms,
+    --light-main 600ms, --light-trim 450ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; transition-delay: 0ms !important; }
 }
