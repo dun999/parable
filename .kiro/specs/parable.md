@@ -1,7 +1,7 @@
 # Spec: Parable — AI Sustainable Halloween Costume Designer
 
 ## Overview
-Parable transforms recycled household materials into personalized Halloween costumes using computer vision, generative AI, and interactive design tools. Users photograph available waste materials, enter body measurements, and receive complete costume designs with visual renders, cutting patterns, assembly instructions, safety notes, and sustainability impact metrics.
+Parable transforms recycled household materials into personalized Halloween costumes, and small decorations called knick-knacks, using computer vision, generative AI, and interactive design tools. Users photograph available waste materials, enter body measurements (or, for a knick-knack, a size and a place), and receive complete designs with visual renders, a printable cutting sheet, assembly instructions, safety notes, and sustainability impact metrics.
 
 ## Target Users
 - Eco-conscious families preparing for Halloween
@@ -22,7 +22,7 @@ Parable transforms recycled household materials into personalized Halloween cost
 ### Material Upload & Analysis
 - As a user, I can upload up to 10 photos of household materials
 - As a user, I can drag-and-drop images onto the upload zone
-- After upload, the system identifies materials via GPT-4o vision within 10 seconds
+- After upload, the system identifies materials via the vision model (Gemini 2.5 Flash Lite) within 10 seconds
 - Identified materials are shown as editable cards (name, color, quantity, condition)
 - I can manually add materials the AI missed
 - I can remove materials I don't want to use
@@ -37,21 +37,21 @@ Parable transforms recycled household materials into personalized Halloween cost
 ### Costume Generation
 - Given materials + measurements, clicking "Generate Costume" triggers the AI pipeline
 - Generation takes under 30 seconds and shows a progress indicator
-- The AI returns:
+- The AI (DeepSeek V4.1 Flash) returns:
   - Costume name and narrative concept
   - List of components with which materials to use
   - Estimated waste diverted in kg
   - Difficulty level (easy/medium/hard)
   - Estimated completion time
   - Safety notes
-- DALL-E 3 generates a visual render of the finished costume
+- FLUX.3 Klein paints the finished costume on a person, on demand after I customise it, using the engraved sketch of my look as its reference
 - Up to 3 costume variations are shown for the same materials
 - I can regenerate individual variations or the full set
 
 ### Patterns & Instructions
 - As a user, I can view step-by-step assembly instructions
 - Each step includes a text description and optional illustration
-- I can download printable cutting patterns as PDF
+- I can open a printable cutting sheet (HTML, with a print button)
 - Patterns are sized to my measurements
 - Safety recommendations are highlighted in a dedicated section
 
@@ -62,8 +62,23 @@ Parable transforms recycled household materials into personalized Halloween cost
 
 ### Gallery
 - Public gallery shows top-rated community designs (anonymized)
+- As a signed-in user, I can share one of my designs in the gallery from the studio, and take it out again. Signed out, the studio offers sign-in first and brings me back to the design
+- Sharing a design I made before signing in attaches it to my account, so it shows in my profile and counts toward my total
+- Anyone can open a shared design read-only. It shows the cutting list but never my body measurements
 - Designs can be saved/forked by other users
 - Gallery filtered by difficulty, material type, style
+
+### Knick-knacks
+- As a user, I can switch the studio between Costume and Knick-knack. Each mode keeps its own result while I switch, and `/design?make=knickknack` opens knick-knack mode directly
+- The same scanned materials feed both kinds, so I never photograph anything twice
+- Instead of body measurements, I pick a size (Mini 10 cm, Shelf 20 cm, Showpiece 35 cm, or an exact height and width in cm) and where it goes (shelf, desk, windowsill, doorstep or table centrepiece)
+- Every dimension in the cutting list follows the size I picked
+- I can add wishes (Spooky, Cute, Everyday, Lights up, Kid can make it, Under an hour, or my own words). Everyday drops the Halloween theme so the piece works all year
+- A knick-knack design has everything a costume design has: name, concept, components with cutting instructions, assembly steps, safety notes, build time, difficulty and kg of waste diverted
+- Anything that lights up uses a battery LED tea light or battery fairy lights. No design, safety note or render suggests a candle or any real flame, and the LED rule is always the first safety note
+- I can start from one of four presets (Box Manor, Tin Lantern, Newsprint Pumpkin, Potion Bottle) and mix their parts (body, top, and the optional decor and light), recolouring each one
+- I can paint the finished piece standing on a shelf at dusk, and print its cutting sheet
+- Knick-knacks count toward the same 3 free designs as costumes, and appear in my profile and the gallery under a Costumes / Knick-knacks filter
 
 ---
 
@@ -79,7 +94,7 @@ Parable transforms recycled household materials into personalized Halloween cost
 - File upload validation: type (jpeg/png/webp), size (max 10MB per image)
 - AI outputs validated with Zod before display
 - CSRF protection on all mutations
-- Rate limiting on AI endpoints: 10 requests/hour per IP, 20 per authenticated user/hour
+- Rate limiting on AI endpoints, in memory per server instance: `/api/generate` 8 requests per 10 minutes per IP; `/api/analyze` 20 per 10 minutes per IP; `/api/render` 3 per hour per anonymous session or 12 per hour per signed-in user, plus 12 per hour per IP
 - No user data shared with other users without explicit sharing action
 
 ### Accessibility
@@ -89,38 +104,44 @@ Parable transforms recycled household materials into personalized Halloween cost
 - Color contrast ratios meet AA standards
 
 ### Storage
-- Uploaded images stored in Vercel Blob / S3
+- Uploaded images and renders stored in Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set; without it they stay inline as data URLs, and uploaded photos are not kept after the scan
 - Generated renders stored and URL-linked in DB
 - Designs expire after 90 days for anonymous users, never for authenticated users
 
 ---
 
 ## Data Model
+SQLite via Prisma (`prisma/schema.prisma`). Lists and objects are stored as JSON strings, because SQLite has no JSON column type. NextAuth's own tables (`Account`, `Session`, `VerificationToken`) are left out here.
 
 ### User
-- id, email, name, image, provider
-- totalWasteDivertedKg
+- id, name, email, emailVerified, image (the sign-in provider is on `Account`)
+- totalWasteDivertedKg, generationsUsed
 - createdAt, updatedAt
 
 ### MaterialAnalysis
 - id, userId (nullable), sessionId
-- images[] (blob URLs)
-- identifiedMaterials (JSON)
+- imageUrlsJson (Blob URLs only; inline photos are not stored)
+- identifiedMaterialsJson
 - createdAt
+- Hand-typed materials get a row too, with no images
 
 ### BodyMeasurements
 - id, userId (nullable), sessionId, label (default "me")
 - heightCm, chestCm, waistCm, hipsCm, inseamCm, armLengthCm, headCircumferenceCm
 - createdAt, updatedAt
 
-### CostumeDesign
+### CostumeDesign (both kinds)
 - id, userId (nullable), sessionId
-- materialAnalysisId, measurementsId
-- costumeName, concept, components (JSON), assemblySteps (JSON)
-- safetyNotes (JSON), wasteDivertedKg, estimatedTimeHours, difficultyLevel
-- renderImageUrl, patternsUrl
-- isPublic, likes
+- kind: "costume" (default) or "knickknack"
+- materialAnalysisId, measurementsId (nullable; knick-knacks have none), sizeJson (knick-knacks only: preset, heightCm, widthCm, place)
+- costumeName, concept, componentsJson, assemblyStepsJson, safetyNotesJson
+- wasteDivertedKg, estimatedTimeHours, difficultyLevel
+- renderImageUrl, customizationJson (the customised look), patternsData (unused)
+- isPublic (set when the owner shares it in the gallery), likes (unused)
 - createdAt, updatedAt
+
+### GlobalStats
+- id ("singleton"), totalWasteDivertedKg, totalDesignsCreated
 
 ---
 
@@ -128,16 +149,20 @@ Parable transforms recycled household materials into personalized Halloween cost
 
 | Route | Description |
 |-------|-------------|
-| `/` | Landing page with hero, how-it-works, gallery preview |
-| `/design` | Main design flow (multi-step) |
-| `/design/[id]` | View a specific design |
-| `/gallery` | Public community gallery |
+| `/` | Landing page: work-table hero, how it works, dressing room, presets. Regenerated at most once a minute, so the community counter stays current |
+| `/design` | The studio, one page for both kinds. `?make=knickknack` opens knick-knack mode, `?remix=<preset>` starts from a preset, `?design=<id>` opens a saved design |
+| `/gallery` | Public community gallery, filterable by kind |
 | `/profile` | User profile, saved designs, impact stats |
+| `/auth/signin` | Sign-in: GitHub, Google or email magic link |
+| `/art/...` | Engraved SVGs generated at build time: figures, knick-knacks, parts, scenes |
 | `/api/upload` | POST: upload material images |
 | `/api/analyze` | POST: run material analysis |
-| `/api/generate` | POST: generate costume designs |
-| `/api/patterns/[id]` | GET: download patterns PDF |
-| `/api/designs/[id]` | GET/PUT/DELETE: manage designs |
+| `/api/generate` | POST: generate a costume or knick-knack design |
+| `/api/render` | POST: paint a customised look |
+| `/api/patterns` | POST: printable HTML cutting sheet for any look (remixes and customised designs) |
+| `/api/patterns/[id]` | GET: printable HTML cutting sheet for a saved design |
+| `/api/designs/[id]` | GET: open a saved design (its owner, or anyone if public; measurements go to the owner only); PATCH: save the customised look |
+| `/api/designs/[id]/share` | PUT: share a design in the gallery or take it out (`{ isPublic }`). Signed-in owners only |
 
 ---
 
@@ -149,20 +174,20 @@ Parable transforms recycled household materials into personalized Halloween cost
 - [x] System generates at least 1 costume design with visual render
 - [x] Design shows assembly instructions and safety notes
 - [x] Design shows waste reduction estimate
-- [x] User can download printable patterns (PDF)
+- [x] User can print a cutting sheet (printable HTML)
 - [x] Auth with at least one OAuth provider
 - [x] Responsive on mobile and desktop
 - [x] .kiro directory with spec, steering, hooks
 
 ### Should Have
 - [ ] 3 costume variations per generation
-- [ ] Public gallery
-- [ ] Cumulative waste reduction counter
+- [x] Public gallery
+- [x] Cumulative waste reduction counter
 - [ ] Measurement profiles for family members
-- [ ] Manual material editing
+- [x] Manual material editing
 
 ### Nice to Have
 - [ ] Animation on costume render reveal
 - [ ] Social sharing
 - [ ] Costume difficulty filter in gallery
-- [ ] Print-friendly pattern layout
+- [x] Print-friendly cutting sheet

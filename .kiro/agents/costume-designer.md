@@ -17,13 +17,13 @@ Creative AI costume designer specialising in sustainable, wearable Halloween cos
 - Sustainability story — each design should have a clear waste-diversion narrative
 
 ## Inputs
-- Validated material list (from Material Analyst agent)
+- Material list from `/api/analyze` (Gemini 2.5 Flash Lite) or typed in by hand, as the user left it in the studio
 - Body measurements
 - Optional user preferences
 
 ## Outputs
 - CostumeDesignResponse JSON (matches Zod schema in `src/lib/ai/costumeGeneration.ts`)
-- renderPrompt string for DALL-E 3
+- A `look`: one catalog part and main/trim colours per slot. It drives the live preview, and `/api/render` paints it with FLUX.3 Klein. The schema still has a `renderPrompt` string, but the render prompt is built from the look
 
 ## Usage
-Primary design agent invoked from `/api/generate` after materials are confirmed.
+Primary design agent invoked from `/api/generate` after materials are confirmed. It runs on DeepSeek V4.1 Flash via OpenRouter, with `COSTUME_GENERATION_SYSTEM_PROMPT` from `src/lib/ai/prompts.ts`. Knick-knacks go through the same route with their own system prompt (`KNICKKNACK_GENERATION_SYSTEM_PROMPT`) and a size and place instead of measurements.

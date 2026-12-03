@@ -7,18 +7,19 @@
 - Use Zod for all external input validation
 
 ## File Naming
-- Components: PascalCase (`MaterialUpload.tsx`)
-- Hooks: camelCase with `use` prefix (`useMaterials.ts`)
-- Server actions: camelCase (`generateCostume.ts`)
-- API routes: kebab-case directories (`app/api/material-analysis/route.ts`)
-- Utility files: camelCase (`formatMeasurements.ts`)
+- Components: PascalCase (`MaterialTray.tsx`)
+- Hooks: camelCase with `use` prefix (`useLookHistory.ts`)
+- Server actions: camelCase files (none yet; sign-in uses inline actions in `app/auth/signin/page.tsx`)
+- API routes: kebab-case directories (`app/api/analyze/route.ts`)
+- Utility files: camelCase (`rateLimit.ts`)
 
 ## Component Structure
 ```
 components/
-  ui/          # generic, reusable primitives (Button, Card, Input)
-  features/    # domain-specific components (MaterialGrid, CostumeCard)
-  layout/      # page-level layout (Header, Footer, Sidebar)
+  ui/          # generic, reusable primitives (Button, Field, Swatch)
+  features/    # domain-specific components (DesignCard, Studio)
+    studio/    # Studio and its parts (Customizer, MaterialTray)
+  layout/      # page-level layout (Header, Footer)
 ```
 
 ## API Conventions
