@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Clock, Leaf, ChevronDown, ChevronUp, Shield, Scissors, Download } from "lucide-react";
-import { Badge } from "@/components/ui/Badge";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
 import type { CostumeDesignResponse } from "@/lib/types";
-import { formatWaste, formatDuration, difficultyBg } from "@/lib/utils";
+import { formatWaste, formatDuration } from "@/lib/utils";
 
 interface CostumeCardProps {
   design: CostumeDesignResponse;
@@ -19,56 +18,53 @@ export function CostumeCard({ design, renderImageUrl, designId }: CostumeCardPro
   const [showInstructions, setShowInstructions] = useState(false);
   const [showSafety, setShowSafety] = useState(false);
 
-  const handleDownloadPDF = async () => {
+  const handleDownload = async () => {
     const res = await fetch(`/api/patterns/${designId}`);
     if (!res.ok) return;
     const blob = await res.blob();
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `${design.costumeName.replace(/\s+/g, "-").toLowerCase()}-pattern.pdf`;
+    a.download = `${design.costumeName.replace(/\s+/g, "-").toLowerCase()}-pattern.html`;
     a.click();
     URL.revokeObjectURL(url);
   };
 
   return (
     <div className="space-y-4">
-      {/* Hero */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-zinc-900 to-zinc-800 border border-zinc-700">
+      {/* Hero render */}
+      <div className="relative overflow-hidden rounded-lg bg-night-deep border border-bone/12 aspect-square">
         {renderImageUrl ? (
-          <div className="relative aspect-square">
+          <>
             <Image
               src={renderImageUrl}
-              alt={`${design.costumeName} costume render`}
+              alt={`${design.costumeName} costume`}
               fill
               className="object-cover"
               sizes="(max-width: 640px) 100vw, 640px"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-          </div>
+          </>
         ) : (
-          <div className="flex aspect-square items-center justify-center">
-            <div className="text-center space-y-2">
-              <div className="text-6xl">🎃</div>
-              <p className="text-sm text-zinc-500">Visual render generating…</p>
-            </div>
+          <div className="flex h-full items-center justify-center flex-col gap-3">
+            <span className="text-6xl">🎃</span>
+            <p className="text-xs font-mono text-bone-faint">Render generating…</p>
           </div>
         )}
 
-        {/* Overlay info */}
-        <div className="absolute bottom-0 left-0 right-0 p-4">
-          <h2 className="text-2xl font-bold text-white drop-shadow-lg">{design.costumeName}</h2>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <Badge variant={design.difficultyLevel as "easy" | "medium" | "hard"}
-              className={difficultyBg(design.difficultyLevel)}>
+        {/* Overlay */}
+        <div className="absolute bottom-0 left-0 right-0 p-5">
+          <h2 className={`font-display uppercase tracking-wide text-3xl leading-tight ${renderImageUrl ? "text-white drop-shadow-lg" : "text-bone"}`}>
+            {design.costumeName}
+          </h2>
+          <div className="mt-2 flex items-center gap-2 flex-wrap">
+            <Badge variant={design.difficultyLevel as "easy" | "medium" | "hard"}>
               {design.difficultyLevel}
             </Badge>
-            <span className="inline-flex items-center gap-1 text-xs text-emerald-400">
-              <Leaf className="h-3 w-3" />
+            <span className={`text-xs font-mono ${renderImageUrl ? "text-emerald-300" : "text-moss-light"}`}>
               {formatWaste(design.wasteDivertedKg)} diverted
             </span>
-            <span className="inline-flex items-center gap-1 text-xs text-zinc-300">
-              <Clock className="h-3 w-3" />
+            <span className={`text-xs font-mono ${renderImageUrl ? "text-white/75" : "text-bone-muted"}`}>
               {formatDuration(design.estimatedTimeHours)}
             </span>
           </div>
@@ -76,155 +72,125 @@ export function CostumeCard({ design, renderImageUrl, designId }: CostumeCardPro
       </div>
 
       {/* Concept */}
-      <Card>
-        <CardContent className="pt-4">
-          <p className="text-sm text-zinc-300 leading-relaxed">{design.concept}</p>
-        </CardContent>
-      </Card>
+      <div className="rounded-lg border border-bone/12 bg-night-raised p-5">
+        <p className="text-xs font-mono uppercase tracking-widest text-bone-muted mb-3">Concept</p>
+        <p className="text-sm text-bone-soft leading-relaxed">{design.concept}</p>
+      </div>
 
       {/* Components */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-sm">
-            <Scissors className="h-4 w-4 text-orange-400" aria-hidden="true" />
-            Materials & Components ({design.components.length})
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-3">
-            {design.components.map((comp, i) => (
-              <div key={i} className="rounded-lg border border-zinc-800 bg-zinc-800/40 p-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <p className="text-sm font-medium text-zinc-100">{comp.name}</p>
-                    <p className="text-xs text-zinc-500">{comp.material} · {comp.dimensions}</p>
-                  </div>
-                  {comp.quantity > 1 && (
-                    <Badge variant="default">×{comp.quantity}</Badge>
-                  )}
+      <div className="rounded-lg border border-bone/12 bg-night-raised">
+        <div className="p-5 pb-0">
+          <p className="text-xs font-mono uppercase tracking-widest text-bone-muted mb-4">
+            Components — {design.components.length} pieces
+          </p>
+        </div>
+        <div className="px-5 pb-5 space-y-0">
+          {design.components.map((comp, i) => (
+            <div key={i} className="border-t border-dashed border-bone/15 py-3 first:border-0">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-sm font-mono text-bone">{comp.name}</p>
+                  <p className="text-xs text-bone-faint mt-0.5">{comp.material} · {comp.dimensions}</p>
                 </div>
-                {comp.cuttingInstructions && (
-                  <p className="mt-2 text-xs text-zinc-400 leading-relaxed">
-                    {comp.cuttingInstructions}
-                  </p>
+                {comp.quantity > 1 && (
+                  <span className="text-xs font-mono text-bone-muted shrink-0">×{comp.quantity}</span>
                 )}
               </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Assembly Instructions */}
-      <Card>
-        <CardHeader>
-          <button
-            className="flex w-full items-center justify-between text-left"
-            onClick={() => setShowInstructions(!showInstructions)}
-            aria-expanded={showInstructions}
-          >
-            <CardTitle className="text-sm">
-              Assembly Instructions ({design.assemblySteps.length} steps)
-            </CardTitle>
-            {showInstructions ? (
-              <ChevronUp className="h-4 w-4 text-zinc-500 shrink-0" />
-            ) : (
-              <ChevronDown className="h-4 w-4 text-zinc-500 shrink-0" />
-            )}
-          </button>
-        </CardHeader>
-        {showInstructions && (
-          <CardContent>
-            <ol className="space-y-4">
-              {design.assemblySteps.map((step) => (
-                <li key={step.stepNumber} className="flex gap-3">
-                  <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-orange-500/20 text-xs font-bold text-orange-400">
-                    {step.stepNumber}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-zinc-200">{step.title}</p>
-                    <p className="text-xs text-zinc-400 mt-1 leading-relaxed">{step.description}</p>
-                    {step.tips && step.tips.length > 0 && (
-                      <ul className="mt-2 space-y-1">
-                        {step.tips.map((tip, ti) => (
-                          <li key={ti} className="text-xs text-zinc-500 flex items-start gap-1.5">
-                            <span className="text-orange-500 mt-0.5">→</span>
-                            {tip}
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </CardContent>
-        )}
-      </Card>
-
-      {/* Safety Notes */}
-      {design.safetyNotes.length > 0 && (
-        <Card className="border-amber-500/20 bg-amber-500/5">
-          <CardHeader>
-            <button
-              className="flex w-full items-center justify-between text-left"
-              onClick={() => setShowSafety(!showSafety)}
-              aria-expanded={showSafety}
-            >
-              <CardTitle className="flex items-center gap-2 text-sm text-amber-400">
-                <Shield className="h-4 w-4" />
-                Safety Notes ({design.safetyNotes.length})
-              </CardTitle>
-              {showSafety ? (
-                <ChevronUp className="h-4 w-4 text-amber-500/60 shrink-0" />
-              ) : (
-                <ChevronDown className="h-4 w-4 text-amber-500/60 shrink-0" />
+              {comp.cuttingInstructions && (
+                <p className="mt-2 text-xs text-bone-muted leading-relaxed pl-0">{comp.cuttingInstructions}</p>
               )}
-            </button>
-          </CardHeader>
-          {showSafety && (
-            <CardContent>
-              <ul className="space-y-2">
-                {design.safetyNotes.map((note, i) => (
-                  <li key={i} className="flex items-start gap-2 text-xs text-amber-200/80">
-                    <Shield className="h-3 w-3 text-amber-500 shrink-0 mt-0.5" aria-hidden="true" />
-                    {note}
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          )}
-        </Card>
-      )}
-
-      {/* Impact */}
-      <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-500/20">
-            <Leaf className="h-5 w-5 text-emerald-400" aria-hidden="true" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-emerald-400">
-              🌱 {formatWaste(design.wasteDivertedKg)} diverted from landfill
-            </p>
-            <p className="text-xs text-emerald-600">
-              Every Parable costume keeps materials out of the waste stream
-            </p>
-          </div>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Actions */}
-      <div className="flex gap-3">
-        <Button
-          variant="eco"
-          size="lg"
-          className="flex-1"
-          onClick={() => void handleDownloadPDF()}
+      {/* Assembly */}
+      <div className="rounded-lg border border-bone/12 bg-night-raised">
+        <button
+          className="flex w-full items-center justify-between p-5 text-left"
+          onClick={() => setShowInstructions(!showInstructions)}
+          aria-expanded={showInstructions}
         >
-          <Download className="h-4 w-4" />
-          Download Pattern PDF
-        </Button>
+          <p className="text-xs font-mono uppercase tracking-widest text-bone-muted">
+            Assembly — {design.assemblySteps.length} steps
+          </p>
+          {showInstructions
+            ? <ChevronUp className="h-3.5 w-3.5 text-bone-faint" />
+            : <ChevronDown className="h-3.5 w-3.5 text-bone-faint" />}
+        </button>
+        {showInstructions && (
+          <div className="px-5 pb-5 space-y-5">
+            {design.assemblySteps.map((step) => (
+              <div key={step.stepNumber} className="flex gap-4">
+                <div className="shrink-0 font-display uppercase tracking-wide text-sm text-ember w-6 pt-0.5">
+                  {String(step.stepNumber).padStart(2, "0")}
+                </div>
+                <div>
+                  <p className="text-sm font-mono text-bone">{step.title}</p>
+                  <p className="mt-1 text-xs text-bone-muted leading-relaxed">{step.description}</p>
+                  {step.tips?.length ? (
+                    <ul className="mt-2 space-y-0.5">
+                      {step.tips.map((tip, ti) => (
+                        <li key={ti} className="text-xs text-bone-faint flex gap-2">
+                          <span className="text-ember/60">—</span>{tip}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
+
+      {/* Safety */}
+      {design.safetyNotes.length > 0 && (
+        <div className="rounded-lg border border-amber-400/20 bg-amber-400/5">
+          <button
+            className="flex w-full items-center justify-between p-5 text-left"
+            onClick={() => setShowSafety(!showSafety)}
+            aria-expanded={showSafety}
+          >
+            <p className="text-xs font-mono uppercase tracking-widest text-amber-300">
+              Safety — {design.safetyNotes.length} notes
+            </p>
+            {showSafety
+              ? <ChevronUp className="h-3.5 w-3.5 text-amber-300/50" />
+              : <ChevronDown className="h-3.5 w-3.5 text-amber-300/50" />}
+          </button>
+          {showSafety && (
+            <div className="px-5 pb-5 space-y-2">
+              {design.safetyNotes.map((note, i) => (
+                <p key={i} className="text-xs text-amber-200/70 flex gap-2">
+                  <span className="text-amber-300/50 shrink-0">—</span>{note}
+                </p>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Impact bar */}
+      <div className="flex items-center gap-4 py-4 border-t border-bone/10">
+        <div className="text-2xl" aria-hidden="true">🌱</div>
+        <div>
+          <p className="text-sm font-mono text-moss-light font-semibold">
+            {formatWaste(design.wasteDivertedKg)} kept from landfill
+          </p>
+          <p className="text-xs text-bone-faint">Every Parable costume diverts real waste</p>
+        </div>
+      </div>
+
+      {/* Download */}
+      <Button
+        variant="eco"
+        size="lg"
+        className="w-full"
+        onClick={() => void handleDownload()}
+      >
+        Download Cutting Patterns
+      </Button>
     </div>
   );
 }

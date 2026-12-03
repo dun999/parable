@@ -14,7 +14,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="flex flex-col gap-1.5">
         {label && (
-          <label htmlFor={inputId} className="text-sm font-medium text-zinc-300">
+          <label htmlFor={inputId} className="text-xs font-mono uppercase tracking-widest text-bone-muted">
             {label}
           </label>
         )}
@@ -23,12 +23,12 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             id={inputId}
             ref={ref}
             className={cn(
-              "w-full rounded-lg border border-zinc-700 bg-zinc-800/50 px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-500",
-              "transition-colors duration-200",
-              "focus:border-orange-500/50 focus:outline-none focus:ring-2 focus:ring-orange-500/20",
-              "disabled:cursor-not-allowed disabled:opacity-50",
-              error && "border-red-500/50 focus:border-red-500/50 focus:ring-red-500/20",
-              unit && "pr-12",
+              "w-full rounded-md border border-bone/15 bg-night-raised px-3 py-2.5 text-sm text-bone placeholder-bone-faint",
+              "transition-all duration-200",
+              "focus:border-ember/50 focus:outline-none focus:ring-2 focus:ring-ember/15",
+              "disabled:cursor-not-allowed disabled:opacity-40",
+              error && "border-red-400/40 focus:border-red-400/50 focus:ring-red-400/15",
+              unit && "pr-10",
               className
             )}
             aria-invalid={!!error}
@@ -36,20 +36,16 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
           {unit && (
-            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-zinc-500 select-none">
+            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-mono text-bone-faint select-none">
               {unit}
             </span>
           )}
         </div>
         {error && (
-          <p id={`${inputId}-error`} className="text-xs text-red-400" role="alert">
-            {error}
-          </p>
+          <p id={`${inputId}-error`} className="text-xs text-red-400 font-mono" role="alert">{error}</p>
         )}
         {hint && !error && (
-          <p id={`${inputId}-hint`} className="text-xs text-zinc-500">
-            {hint}
-          </p>
+          <p id={`${inputId}-hint`} className="text-xs text-bone-faint">{hint}</p>
         )}
       </div>
     );

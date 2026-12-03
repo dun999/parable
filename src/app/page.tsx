@@ -1,225 +1,205 @@
 import Link from "next/link";
-import { Sparkles, Upload, Scissors, Leaf, ArrowRight, Recycle, Shield } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { ArrowRight } from "lucide-react";
 import { db } from "@/lib/db";
+import { modelLabel } from "@/lib/ai/client";
+import { Workbench } from "@/components/features/Workbench";
+import { WorkshopStory } from "@/components/features/WorkshopStory";
+import { DressingRoomDemo } from "@/components/features/DressingRoomDemo";
+import { Reveal } from "@/components/ui/Reveal";
 
 async function getGlobalStats() {
   try {
     const stats = await db.globalStats.findUnique({ where: { id: "singleton" } });
-    return {
-      totalWasteKg: stats?.totalWasteDivertedKg ?? 0,
-      totalDesigns: stats?.totalDesignsCreated ?? 0,
-    };
+    return { totalWasteKg: stats?.totalWasteDivertedKg ?? 0, totalDesigns: stats?.totalDesignsCreated ?? 0 };
   } catch {
     return { totalWasteKg: 0, totalDesigns: 0 };
   }
 }
 
-const HOW_IT_WORKS = [
-  {
-    icon: Upload,
-    step: "01",
-    title: "Upload material photos",
-    description: "Photograph the household items you have available — cardboard, fabric, newspaper, foil, old clothes.",
-  },
-  {
-    icon: Sparkles,
-    step: "02",
-    title: "AI identifies materials",
-    description: "GPT-4o vision analyses your photos, identifies each material, and assesses its costume potential.",
-  },
-  {
-    icon: Scissors,
-    step: "03",
-    title: "Get your design",
-    description: "Receive a complete costume concept with DALL-E 3 render, cutting patterns, and step-by-step instructions.",
-  },
-  {
-    icon: Leaf,
-    step: "04",
-    title: "Make & measure impact",
-    description: "Build your costume and see exactly how much waste you kept out of the landfill.",
-  },
-];
+/** The three stages, named after whichever models are configured. */
+function stages() {
+  const eye = modelLabel("vision");
+  const hand = modelLabel("text");
+  const brush = modelLabel("image");
+  return [
+    {
+      fig: "Fig. 1",
+      name: "The eye",
+      model: eye.name,
+      note: eye.via,
+      body: "Reads your photos and names every material, with its colour, condition and how useful it is for a costume.",
+    },
+    {
+      fig: "Fig. 2",
+      name: "The hand",
+      model: hand.name,
+      note: hand.via,
+      body: "Plans the costume around your materials and your measurements, then picks parts from the dressing room.",
+    },
+    {
+      fig: "Fig. 3",
+      name: "The brush",
+      model: brush.name,
+      note: brush.via,
+      body: "Paints your customised look once you've finished mixing, following the parts and colours you chose, so you can see it before you cut a single box.",
+    },
+  ];
+}
+
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-bone-faint">{children}</p>;
+}
 
 export default async function HomePage() {
   const { totalWasteKg, totalDesigns } = await getGlobalStats();
 
   return (
-    <main>
-      {/* Hero */}
-      <section className="relative overflow-hidden py-24 sm:py-32 px-4">
-        {/* Background gradient */}
-        <div className="absolute inset-0 -z-10">
-          <div className="absolute top-0 left-1/4 h-96 w-96 rounded-full bg-orange-500/10 blur-3xl" />
-          <div className="absolute bottom-0 right-1/4 h-96 w-96 rounded-full bg-purple-600/10 blur-3xl" />
-        </div>
+    <div className="bg-night">
+      {/* ── Hero: the work table ─────────────────────────────────────────── */}
+      <section className="relative isolate overflow-hidden">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_78%_18%,#1d1b36_0%,#121122_45%,#0a0a0f_80%)]" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/art/scene/hero-sky.svg" alt="" className="absolute inset-0 -z-10 h-full w-full object-cover object-bottom opacity-90" fetchPriority="high" />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-night to-transparent" />
+        {/* keeps the copy legible over the sky's clouds and hills */}
+        <div className="absolute inset-y-0 left-0 -z-10 w-full bg-gradient-to-b from-night/40 via-night/60 to-night/20 lg:w-[55%] lg:bg-gradient-to-r lg:from-night/85 lg:via-night/50 lg:to-transparent" />
 
-        <div className="mx-auto max-w-4xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-4 py-1.5 text-sm text-emerald-400 mb-6">
-            <Recycle className="h-3.5 w-3.5" aria-hidden="true" />
-            Sustainable Halloween · Kiroween 2026
-          </div>
-
-          <h1 className="text-5xl sm:text-7xl font-black text-zinc-100 leading-tight tracking-tight">
-            Turn your{" "}
-            <span className="bg-gradient-to-r from-orange-400 via-orange-500 to-purple-500 bg-clip-text text-transparent">
-              waste
-            </span>
-            {" "}into a{" "}
-            <span className="bg-gradient-to-r from-purple-400 to-orange-500 bg-clip-text text-transparent">
-              costume
-            </span>
-          </h1>
-
-          <p className="mt-6 text-lg sm:text-xl text-zinc-400 max-w-2xl mx-auto leading-relaxed">
-            Parable uses AI to transform your household recyclables into unique, personalised Halloween costumes —
-            complete with visual renders, cutting patterns, and step-by-step instructions.
-          </p>
-
-          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <Link href="/design">
-              <Button size="xl">
-                <Sparkles className="h-5 w-5" />
-                Start designing free
-                <ArrowRight className="h-5 w-5" />
-              </Button>
-            </Link>
-            <Link href="/gallery">
-              <Button variant="secondary" size="xl">
-                Browse gallery
-              </Button>
-            </Link>
-          </div>
-
-          {/* Stats */}
-          {(totalDesigns > 0) && (
-            <div className="mt-12 flex items-center justify-center gap-8 text-sm text-zinc-500">
-              <div className="text-center">
-                <p className="text-2xl font-bold text-zinc-100">{totalDesigns.toLocaleString()}</p>
-                <p>costumes designed</p>
-              </div>
-              <div className="h-8 w-px bg-zinc-800" />
-              <div className="text-center">
-                <p className="text-2xl font-bold text-emerald-400">{totalWasteKg.toFixed(1)} kg</p>
-                <p>waste diverted</p>
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section id="how-it-works" className="py-20 px-4 bg-zinc-900/30">
-        <div className="mx-auto max-w-6xl">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100">How Parable works</h2>
-            <p className="mt-3 text-zinc-500 max-w-xl mx-auto">
-              Four steps from household waste to Halloween wonder
+        <div className="mx-auto grid min-h-[100svh] max-w-[1440px] gap-6 px-5 pb-10 pt-28 md:px-10 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:gap-4 lg:pt-32">
+          <div className="relative z-10 flex flex-col justify-center lg:pb-24">
+            <p className="animate-rise font-mono text-[11px] uppercase tracking-[0.3em] text-bone-muted [animation-delay:100ms]">
+              Kiroween 2026 · A costume workshop
             </p>
-          </div>
-
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {HOW_IT_WORKS.map(({ icon: Icon, step, title, description }) => (
-              <div key={step} className="relative rounded-2xl border border-zinc-800 bg-zinc-900/60 p-6 hover:border-zinc-700 transition-colors">
-                <div className="mb-4 flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-500/10 border border-orange-500/20">
-                    <Icon className="h-5 w-5 text-orange-400" aria-hidden="true" />
-                  </div>
-                  <span className="text-3xl font-black text-zinc-800">{step}</span>
-                </div>
-                <h3 className="font-semibold text-zinc-100 mb-2">{title}</h3>
-                <p className="text-sm text-zinc-500 leading-relaxed">{description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* AI capabilities */}
-      <section className="py-20 px-4">
-        <div className="mx-auto max-w-4xl">
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/40 overflow-hidden">
-            <div className="p-8 sm:p-12">
-              <div className="flex items-center gap-3 mb-6">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500/20 to-purple-500/20 border border-orange-500/20">
-                  <Sparkles className="h-5 w-5 text-orange-400" />
-                </div>
-                <span className="text-sm font-medium text-orange-400 uppercase tracking-widest">AI-Powered</span>
-              </div>
-              <h2 className="text-2xl sm:text-3xl font-bold text-zinc-100 mb-4">
-                Frankenstein-assembled AI
-              </h2>
-              <p className="text-zinc-400 leading-relaxed mb-8">
-                Parable stitches together multiple AI capabilities into one cohesive platform.
-                Computer vision identifies your materials. Generative AI designs the costume.
-                DALL-E 3 renders the concept. Together, they turn household waste into Halloween magic.
-              </p>
-              <div className="grid sm:grid-cols-3 gap-4">
-                {[
-                  { label: "GPT-4o Vision", desc: "Identifies materials from your photos" },
-                  { label: "GPT-4o Design", desc: "Generates complete costume blueprints" },
-                  { label: "DALL-E 3", desc: "Renders the finished costume visually" },
-                ].map(({ label, desc }) => (
-                  <div key={label} className="rounded-xl border border-zinc-700 bg-zinc-800/40 p-4">
-                    <p className="text-sm font-semibold text-zinc-200">{label}</p>
-                    <p className="text-xs text-zinc-500 mt-1">{desc}</p>
-                  </div>
-                ))}
-              </div>
+            <h1 className="mt-6 animate-rise font-display text-[3.4rem] leading-[0.94] text-paper [animation-delay:180ms] sm:text-7xl xl:text-[5.6rem]">
+              Costumes raised <em className="text-ember">from the recycling bin.</em>
+            </h1>
+            <p className="mt-7 max-w-md animate-rise text-base leading-relaxed text-bone-soft [animation-delay:280ms] md:text-lg">
+              Photograph the cardboard, foil and old clothes in your home. Parable names every material, designs a costume
+              that fits you, and lets you swap parts and colours until it&apos;s yours.
+            </p>
+            <div className="mt-9 flex animate-rise flex-wrap items-center gap-3 [animation-delay:380ms]">
+              <Link
+                href="/design"
+                className="group inline-flex items-center gap-2.5 rounded-full bg-ember px-6 py-3.5 text-sm font-semibold text-night shadow-[0_0_44px_-10px_rgba(249,115,22,0.85)] transition-[background-color,transform] hover:bg-ember-light active:scale-[0.98]"
+              >
+                Scan your materials
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </Link>
+              <Link href="#dressing-room" className="rounded-full px-5 py-3.5 text-sm text-bone-soft transition-colors hover:text-paper">
+                Try the dressing room
+              </Link>
             </div>
+            {totalDesigns > 0 && (
+              <p className="mt-10 animate-rise font-mono text-[11px] uppercase tracking-[0.2em] text-bone-muted [animation-delay:480ms]">
+                <span className="font-display text-xl normal-case tracking-normal text-paper">{totalDesigns.toLocaleString()}</span> {totalDesigns === 1 ? "costume" : "costumes"} designed ·{" "}
+                <span className="font-display text-xl normal-case tracking-normal text-moss-light">{totalWasteKg.toFixed(1)} kg</span> kept from landfill
+              </p>
+            )}
+          </div>
+
+          <div className="relative h-[560px] sm:h-[680px] lg:h-auto lg:min-h-[640px]">
+            <Workbench />
           </div>
         </div>
       </section>
 
-      {/* Impact section */}
-      <section id="impact" className="py-20 px-4 bg-zinc-900/30">
-        <div className="mx-auto max-w-4xl text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/20 bg-emerald-500/10 px-4 py-1.5 text-sm text-emerald-400 mb-6">
-            <Leaf className="h-3.5 w-3.5" />
-            Sustainability
+      {/* ── How it works: a sticky, scroll-told workshop ─────────────────── */}
+      <section id="how-it-works" className="relative px-5 pb-16 pt-28 md:px-10 md:pt-40">
+        <div className="mx-auto max-w-[1280px]">
+          <Reveal className="max-w-2xl">
+            <Eyebrow>How it works</Eyebrow>
+            <h2 className="mt-5 font-display text-5xl leading-[0.98] text-paper md:text-7xl">
+              From the bin to the doorbell <em className="text-ember">in an afternoon.</em>
+            </h2>
+          </Reveal>
+          <div className="mt-10 lg:mt-4">
+            <WorkshopStory visionName={modelLabel("vision").name} />
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100 mb-4">
-            Every costume makes a difference
-          </h2>
-          <p className="text-zinc-400 max-w-xl mx-auto leading-relaxed mb-10">
-            The average Halloween costume generates 83g of plastic waste and ends up in landfill after one use.
-            Parable costumes divert existing household materials — no new materials purchased, no waste created.
-          </p>
-          <div className="grid sm:grid-cols-3 gap-4 text-left">
-            {[
-              { icon: Recycle, title: "Zero new materials", desc: "Every costume uses only what you already have at home" },
-              { icon: Leaf, title: "Waste tracked", desc: "See exactly how many kg of waste your costume diverted" },
-              { icon: Shield, title: "Safe & verified", desc: "AI safety notes flag any materials that may need special handling" },
-            ].map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="rounded-2xl border border-emerald-500/10 bg-emerald-500/5 p-6">
-                <Icon className="h-6 w-6 text-emerald-400 mb-3" aria-hidden="true" />
-                <p className="font-semibold text-zinc-200 mb-1">{title}</p>
-                <p className="text-sm text-zinc-500">{desc}</p>
-              </div>
+        </div>
+      </section>
+
+      {/* ── The dressing room: playable mix-and-match ─────────────────────── */}
+      <section id="dressing-room" className="relative overflow-hidden px-5 pb-28 pt-16 md:px-10 md:pb-40 md:pt-20">
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[900px] w-[1200px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(109,58,140,0.16),transparent_60%)]" />
+        <div className="relative mx-auto max-w-[1180px]">
+          <Reveal className="mx-auto max-w-2xl text-center">
+            <Eyebrow>The dressing room</Eyebrow>
+            <h2 className="mt-5 font-display text-5xl leading-[0.98] text-paper md:text-7xl">
+              Mix the parts. <em className="text-ember">Keep the stitches.</em>
+            </h2>
+            <p className="mx-auto mt-6 max-w-lg text-base leading-relaxed text-bone-muted">
+              Every costume is built from the same six parts, so a witch&apos;s hat fits a robot&apos;s body. Swap anything, then
+              repaint it with the colours in your bin. Go on, try it.
+            </p>
+          </Reveal>
+          <Reveal className="mt-16" delay={120}>
+            <DressingRoomDemo />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* ── The pipeline: three models in specimen jars ───────────────────── */}
+      <section id="pipeline" className="relative px-5 py-28 md:px-10 md:py-36">
+        <div className="mx-auto max-w-[1200px]">
+          <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div className="max-w-xl">
+              <Eyebrow>Frankenstein category</Eyebrow>
+              <h2 className="mt-5 font-display text-5xl leading-[0.98] text-paper md:text-7xl">
+                Three models, <em className="text-ember">stitched together.</em>
+              </h2>
+            </div>
+            <p className="max-w-sm text-sm leading-relaxed text-bone-muted">
+              Each model does one job. Parable sews them into a single pipeline and checks every hand-off with a schema, so a
+              bad answer never reaches you.
+            </p>
+          </Reveal>
+          <Reveal className="mt-14" delay={80}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/art/scene/jars.svg" alt="Three specimen jars on a shelf, joined by a stitched red thread: an eye, a pen nib in a coiled tape measure, and a paintbrush." className="w-full" loading="lazy" decoding="async" />
+          </Reveal>
+          <div className="mt-8 grid gap-10 md:grid-cols-3 md:gap-8">
+            {stages().map((s, i) => (
+              <Reveal key={s.fig} delay={i * 90} className="md:px-6">
+                <p className="font-display text-lg italic text-ember">{s.fig} — {s.name}</p>
+                <h3 className="mt-2 font-display text-3xl text-paper">{s.model}</h3>
+                {s.note && <p className="mt-1 font-mono text-[11px] text-bone-faint">{s.note}</p>}
+                <p className="mt-3 text-sm leading-relaxed text-bone-muted">{s.body}</p>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-20 px-4">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-3xl sm:text-4xl font-bold text-zinc-100 mb-4">
-            Ready to create your costume?
-          </h2>
-          <p className="text-zinc-400 mb-8">
-            Free to use. No materials to buy. Just upload, design, and make.
-          </p>
-          <Link href="/design">
-            <Button size="xl">
-              <Sparkles className="h-5 w-5" />
-              Design your costume now
-              <ArrowRight className="h-5 w-5" />
-            </Button>
-          </Link>
+      {/* ── Impact ───────────────────────────────────────────────────────── */}
+      <section id="impact" className="relative px-5 pb-10 pt-24 md:px-10 md:pt-32">
+        <div className="mx-auto max-w-[1200px]">
+          <Reveal className="max-w-xl">
+            <Eyebrow>Why it matters</Eyebrow>
+            <h2 className="mt-5 font-display text-5xl leading-[0.98] text-paper md:text-7xl">
+              Zero new <em className="text-moss-light">materials.</em>
+            </h2>
+          </Reveal>
+          <div className="mt-16 grid gap-14 md:grid-cols-3 md:gap-10">
+            {[
+              { stat: "0", unit: "g", label: "of new material goes into a Parable costume. Everything comes out of your bin.", tone: "text-moss-light" },
+              { stat: "6", label: "interchangeable parts per costume, so one box of scraps can become dozens of looks.", tone: "text-paper" },
+              { stat: "83", unit: "%", label: "of the material in store-bought Halloween costumes is oil-based plastic.", tone: "text-ember", source: { href: "https://www.fairylandtrust.org/wp-content/uploads/2019/10/Halloween-Plastics-Clothing-and-Costumes-Report-2019.pdf", label: "Fairyland Trust & Hubbub, 2019" } },
+            ].map((x, i) => (
+              <Reveal key={x.stat} delay={i * 90}>
+                <p className={`font-display text-8xl leading-none md:text-[7.5rem] ${x.tone}`}>
+                  {x.stat}
+                  {x.unit && <span className="ml-1 text-5xl md:text-6xl">{x.unit}</span>}
+                </p>
+                <p className="mt-5 max-w-xs text-sm leading-relaxed text-bone-muted">{x.label}</p>
+                {x.source && (
+                  <a href={x.source.href} target="_blank" rel="noreferrer" className="ink-link mt-3 inline-block font-mono text-[10px] uppercase tracking-[0.2em] text-bone-faint hover:text-bone-soft">
+                    Source: {x.source.label}
+                  </a>
+                )}
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

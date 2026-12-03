@@ -4,35 +4,26 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ember/60 focus-visible:ring-offset-2 focus-visible:ring-offset-night disabled:pointer-events-none disabled:opacity-40 active:scale-[0.98]",
   {
     variants: {
       variant: {
-        primary:
-          "bg-gradient-to-r from-orange-500 to-purple-600 text-white shadow-lg shadow-orange-500/20 hover:shadow-orange-500/40 hover:from-orange-400 hover:to-purple-500 active:scale-95",
-        secondary:
-          "bg-zinc-800 text-zinc-100 border border-zinc-700 hover:bg-zinc-700 hover:border-zinc-600 active:scale-95",
-        ghost:
-          "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800 active:scale-95",
-        destructive:
-          "bg-red-500/10 text-red-400 border border-red-500/20 hover:bg-red-500/20 hover:text-red-300 active:scale-95",
-        outline:
-          "border border-orange-500/30 text-orange-400 hover:bg-orange-500/10 hover:border-orange-500/50 active:scale-95",
-        eco:
-          "bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-600/20 hover:shadow-emerald-600/40 hover:from-emerald-500 hover:to-teal-500 active:scale-95",
+        primary: "bg-ember text-night hover:bg-ember-light shadow-[0_0_24px_-6px_rgba(249,115,22,0.6)]",
+        secondary: "border border-bone/15 bg-bone/5 text-bone-soft hover:bg-bone/10 hover:text-bone",
+        ghost: "text-bone-muted hover:bg-bone/5 hover:text-bone",
+        outline: "border border-ember/40 text-ember hover:border-ember/70 hover:bg-ember/10",
+        eco: "bg-moss text-night hover:bg-moss-light shadow-[0_0_24px_-6px_rgba(34,197,94,0.5)]",
+        destructive: "border border-red-400/25 text-red-400 hover:bg-red-400/10",
       },
       size: {
-        sm: "h-8 px-3 text-xs",
-        md: "h-10 px-5",
-        lg: "h-12 px-8 text-base",
-        xl: "h-14 px-10 text-lg",
-        icon: "h-10 w-10",
+        sm: "h-8 px-3.5 text-xs",
+        md: "h-10 px-5 text-sm",
+        lg: "h-11 px-6 text-sm",
+        xl: "h-13 px-8 text-base",
+        icon: "h-9 w-9",
       },
     },
-    defaultVariants: {
-      variant: "primary",
-      size: "md",
-    },
+    defaultVariants: { variant: "primary", size: "md" },
   }
 );
 
@@ -55,21 +46,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {loading ? (
           <>
-            <svg
-              className="h-4 w-4 animate-spin"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-            >
+            <svg className="h-3.5 w-3.5 animate-spin" fill="none" viewBox="0 0 24 24" aria-hidden="true">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
             </svg>
             {children}
           </>
-        ) : (
-          children
-        )}
+        ) : children}
       </Comp>
     );
   }

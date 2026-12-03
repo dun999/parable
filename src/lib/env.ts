@@ -24,7 +24,18 @@ const envSchema = z.object({
   EMAIL_FROM: z.string().email().optional(),
 
   // OpenAI
-  OPENAI_API_KEY: z.string().min(1),
+  OPENAI_API_KEY: z.string().optional().default(""),
+
+  // Boundless (open-weight inference, OpenAI-compatible)
+  // Used for costume generation (DeepSeek V4.1 Flash). Falls back to OpenAI if not set.
+  BOUNDLESS_API_KEY: z.string().optional().default(""),
+
+  // OpenRouter: when set, it handles vision, costume text and image rendering.
+  OPENROUTER_API_KEY: z.string().optional().default(""),
+  // Optional model overrides (OpenRouter model ids); defaults live in lib/ai/client.ts
+  OPENROUTER_VISION_MODEL: z.string().optional().default(""),
+  OPENROUTER_TEXT_MODEL: z.string().optional().default(""),
+  OPENROUTER_IMAGE_MODEL: z.string().optional().default(""),
 
   // Storage
   BLOB_READ_WRITE_TOKEN: z.string().optional(),

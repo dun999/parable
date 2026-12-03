@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import sharp from "sharp";
 import type { ApiResponse } from "@/lib/types";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
@@ -46,25 +47,36 @@ export async function POST(req: NextRequest): Promise<NextResponse<ApiResponse<U
         );
       }
 
+      // Shrink to what the vision model needs and drop EXIF (phone photos carry GPS location).
+      const original = Buffer.from(await file.arrayBuffer());
+      let bytes: Buffer;
+      try {
+        bytes = await sharp(original).rotate().resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85, mozjpeg: true }).toBuffer();
+      } catch {
+        return NextResponse.json(
+          { error: { code: "INVALID_IMAGE", message: `${file.name} couldn't be read as an image.` } },
+          { status: 400 }
+        );
+      }
+
       // Use Vercel Blob if token available, otherwise store as data URL for dev
       const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
       let url: string;
 
       if (blobToken) {
         const { put } = await import("@vercel/blob");
-        const blob = await put(`materials/${Date.now()}-${file.name}`, file, {
+        const blob = await put(`materials/${Date.now()}-${crypto.randomUUID()}.jpg`, bytes, {
           access: "public",
+          contentType: "image/jpeg",
           token: blobToken,
         });
         url = blob.url;
       } else {
-        // Dev fallback: convert to base64 data URL
-        const bytes = await file.arrayBuffer();
-        const base64 = Buffer.from(bytes).toString("base64");
-        url = `data:${file.type};base64,${base64}`;
+        // Dev fallback: inline data URL
+        url = `data:image/jpeg;base64,${bytes.toString("base64")}`;
       }
 
-      results.push({ url, filename: file.name, size: file.size });
+      results.push({ url, filename: file.name, size: bytes.length });
     }
 
     return NextResponse.json({ data: results });

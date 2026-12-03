@@ -11,6 +11,19 @@ build/
 # Prisma
 prisma/migrations/
 
+# Local SQLite database (holds users, sessions and saved designs)
+*.db
+*.db-journal
+
+# Third-party reference images (not ours to redistribute)
+references/
+
+# TypeScript incremental build cache
+*.tsbuildinfo
+
+# Local database backups
+backups/
+
 # Environment variables — NEVER COMMIT THESE
 .env
 .env.local
@@ -34,3 +47,6 @@ yarn-error.log*
 .DS_Store
 *.pem
 Thumbs.db
+
+# local UI screenshots (dev scripts)
+screenshots/

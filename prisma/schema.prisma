@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
 }
 
@@ -15,12 +15,12 @@ model Account {
   type              String
   provider          String
   providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
+  refresh_token     String?
+  access_token      String?
   expires_at        Int?
   token_type        String?
   scope             String?
-  id_token          String? @db.Text
+  id_token          String?
   session_state     String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -71,8 +71,9 @@ model MaterialAnalysis {
   sessionId String
   createdAt DateTime @default(now())
 
-  imageUrls           String[]
-  identifiedMaterials Json     // IdentifiedMaterial[]
+  // Stored as JSON strings (SQLite has no native JSON/Array type)
+  imageUrlsJson           String @default("[]")
+  identifiedMaterialsJson String @default("[]")
 
   user           User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
   costumeDesigns CostumeDesign[]
@@ -108,17 +109,19 @@ model CostumeDesign {
   materialAnalysisId String
   measurementsId     String
 
-  costumeName       String
-  concept           String   @db.Text
-  components        Json     // CostumeComponent[]
-  assemblySteps     Json     // AssemblyStep[]
-  safetyNotes       Json     // string[]
-  wasteDivertedKg   Float
+  costumeName        String
+  concept            String
+  componentsJson     String @default("[]")
+  assemblyStepsJson  String @default("[]")
+  safetyNotesJson    String @default("[]")
+  wasteDivertedKg    Float
   estimatedTimeHours Float
-  difficultyLevel   String   // easy | medium | hard
+  difficultyLevel    String
 
   renderImageUrl String?
-  patternsData   Json?    // SVG pattern data
+  patternsData   String?
+  /// The user's customised look (parts + colors), JSON. Null for designs made before the studio.
+  customizationJson String?
 
   isPublic Boolean @default(false)
   likes    Int     @default(0)

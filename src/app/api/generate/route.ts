@@ -1,33 +1,29 @@
 import { type NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { generateCostume } from "@/lib/ai/costumeGeneration";
+import { AiUnavailableError } from "@/lib/ai/client";
 import { IdentifiedMaterialSchema } from "@/lib/ai/materialAnalysis";
 import { db } from "@/lib/db";
 import { auth } from "@/lib/auth";
+import { MeasurementsSchema, SessionIdSchema } from "@/lib/schemas";
+import { clientKey, rateLimit } from "@/lib/rateLimit";
+import type { CostumeLook } from "@/lib/costume/catalog";
 import type { ApiResponse, CostumeDesignResponse } from "@/lib/types";
 
-const MeasurementsSchema = z.object({
-  heightCm: z.number().positive().optional(),
-  chestCm: z.number().positive().optional(),
-  waistCm: z.number().positive().optional(),
-  hipsCm: z.number().positive().optional(),
-  inseamCm: z.number().positive().optional(),
-  armLengthCm: z.number().positive().optional(),
-  headCircumferenceCm: z.number().positive().optional(),
-});
-
 const GenerateRequestSchema = z.object({
-  materials: z.array(IdentifiedMaterialSchema).min(1),
+  materials: z.array(IdentifiedMaterialSchema).min(1).max(60),
   measurements: MeasurementsSchema,
-  analysisId: z.string().min(1),
+  /** Missing when the user typed their materials in by hand instead of scanning. */
+  analysisId: z.string().min(1).optional(),
   measurementsId: z.string().optional(),
-  sessionId: z.string().min(1),
+  sessionId: SessionIdSchema,
   preferences: z.string().max(500).optional(),
 });
 
 interface GenerateResult {
-  design: CostumeDesignResponse;
+  design: CostumeDesignResponse & { look: CostumeLook };
   designId: string;
+  /** Always null now: the studio renders the customised look on demand (POST /api/render). */
   renderImageUrl: string | null;
 }
 
@@ -35,8 +31,16 @@ export async function POST(
   req: NextRequest
 ): Promise<NextResponse<ApiResponse<GenerateResult>>> {
   try {
+    const limited = rateLimit(`generate:${clientKey(req.headers)}`, 8, 10 * 60_000);
+    if (!limited.ok) {
+      return NextResponse.json(
+        { error: { code: "RATE_LIMITED", message: "Too many designs at once. Give it a few minutes and try again." } },
+        { status: 429, headers: { "Retry-After": String(limited.retryAfterSec) } }
+      );
+    }
+
     const session = await auth();
-    const body = await req.json();
+    const body: unknown = await req.json().catch(() => null);
 
     const parsed = GenerateRequestSchema.safeParse(body);
     if (!parsed.success) {
@@ -46,7 +50,7 @@ export async function POST(
       );
     }
 
-    const { materials, measurements, analysisId, sessionId, preferences } = parsed.data;
+    const { materials, measurements, sessionId, preferences } = parsed.data;
 
     // Check generation limits for unauthenticated users
     if (!session?.user) {
@@ -58,6 +62,20 @@ export async function POST(
         );
       }
     }
+
+    // Hand-typed materials have no scan; record them so the design keeps its provenance.
+    const analysisId =
+      parsed.data.analysisId ??
+      (
+        await db.materialAnalysis.create({
+          data: {
+            userId: session?.user?.id ?? null,
+            sessionId,
+            imageUrlsJson: "[]",
+            identifiedMaterialsJson: JSON.stringify(materials),
+          },
+        })
+      ).id;
 
     // Upsert measurements
     const dbMeasurements = await db.bodyMeasurements.create({
@@ -74,11 +92,7 @@ export async function POST(
       },
     });
 
-    const { design, renderImageUrl, tokensUsed } = await generateCostume(
-      materials,
-      measurements,
-      preferences
-    );
+    const { design, tokensUsed, model } = await generateCostume(materials, measurements, preferences);
 
     // Persist design
     const dbDesign = await db.costumeDesign.create({
@@ -89,13 +103,14 @@ export async function POST(
         measurementsId: dbMeasurements.id,
         costumeName: design.costumeName,
         concept: design.concept,
-        components: design.components,
-        assemblySteps: design.assemblySteps,
-        safetyNotes: design.safetyNotes,
+        componentsJson: JSON.stringify(design.components),
+        assemblyStepsJson: JSON.stringify(design.assemblySteps),
+        safetyNotesJson: JSON.stringify(design.safetyNotes),
         wasteDivertedKg: design.wasteDivertedKg,
         estimatedTimeHours: design.estimatedTimeHours,
         difficultyLevel: design.difficultyLevel,
-        renderImageUrl,
+        renderImageUrl: null,
+        customizationJson: JSON.stringify(design.look),
       },
     });
 
@@ -124,12 +139,18 @@ export async function POST(
       });
     }
 
-    console.info(`Design ${dbDesign.id} generated: ${design.costumeName}, ${tokensUsed} tokens`);
+    console.info(`Design ${dbDesign.id} generated: ${design.costumeName}, ${model}, ${tokensUsed} tokens`);
 
     return NextResponse.json({
-      data: { design, designId: dbDesign.id, renderImageUrl },
+      data: { design, designId: dbDesign.id, renderImageUrl: null },
     });
   } catch (err) {
+    if (err instanceof AiUnavailableError) {
+      return NextResponse.json(
+        { error: { code: "AI_UNAVAILABLE", message: "Costume design isn't switched on here yet. Try a preset below." } },
+        { status: 503 }
+      );
+    }
     console.error("Generation error:", err);
     return NextResponse.json(
       { error: { code: "GENERATION_FAILED", message: "Costume generation failed. Please try again." } },

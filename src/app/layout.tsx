@@ -1,52 +1,63 @@
-import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import { SessionProvider } from "next-auth/react";
 import { Toaster } from "react-hot-toast";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
+const geist = localFont({
+  src: "./fonts/GeistVF.woff",
+  variable: "--font-geist",
+  weight: "100 900",
   display: "swap",
 });
 
+const geistMono = localFont({
+  src: "./fonts/GeistMonoVF.woff",
+  variable: "--font-mono",
+  weight: "100 900",
+  display: "swap",
+});
+
+// IM Fell English (SIL OFL 1.1, see fonts/IMFellEnglish-OFL.txt), self-hosted so
+// dev and build never depend on a Google Fonts fetch that can time out.
+const fell = localFont({
+  src: [
+    { path: "./fonts/IMFellEnglish-Regular.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/IMFellEnglish-Italic.woff2", weight: "400", style: "italic" },
+  ],
+  variable: "--font-display",
+  display: "swap",
+  fallback: ["Georgia", "serif"],
+});
+
+export const viewport: Viewport = {
+  themeColor: "#0a0a0f",
+  colorScheme: "dark",
+};
+
 export const metadata: Metadata = {
   title: {
-    default: "Parable — AI Sustainable Halloween Costumes",
+    default: "Parable — Sustainable AI Halloween Costumes",
     template: "%s · Parable",
   },
   description:
-    "Transform recycled household materials into unique Halloween costumes with AI. Upload photos, get a personalized design with cutting patterns and instructions.",
-  keywords: ["halloween costume", "sustainable", "recycled", "AI design", "DIY costume", "eco-friendly"],
+    "Transform recycled household materials into unique Halloween costumes with AI. Upload photos, receive a complete design with cutting patterns and instructions.",
+  keywords: ["halloween costume", "sustainable", "recycled", "AI design", "DIY costume"],
   openGraph: {
     type: "website",
     siteName: "Parable",
     url: "https://useparable.xyz",
-    title: "Parable — AI Sustainable Halloween Costumes",
-    description:
-      "Transform recycled household materials into unique Halloween costumes with AI.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Parable — AI Sustainable Halloween Costumes",
+    title: "Parable — Sustainable AI Halloween Costumes",
     description: "Transform recycled household materials into unique Halloween costumes with AI.",
-  },
-  robots: {
-    index: true,
-    follow: true,
   },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} dark`}>
-      <body className="min-h-screen bg-zinc-950 text-zinc-100 antialiased">
+    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${fell.variable}`}>
+      <body className="grain min-h-screen bg-night text-bone antialiased">
         <SessionProvider>
           <div className="flex min-h-screen flex-col">
             <Header />
@@ -56,7 +67,7 @@ export default function RootLayout({
           <Toaster
             position="top-right"
             toastOptions={{
-              className: "!bg-zinc-900 !text-zinc-100 !border !border-zinc-800",
+              className: "!bg-night-deep !text-bone !border !border-bone/10 !rounded-md !shadow-2xl",
             }}
           />
         </SessionProvider>
