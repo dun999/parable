@@ -444,7 +444,7 @@ export function Studio() {
         </p>
 
         {/* ── what are you making, and the presets for it ────────────────── */}
-        <div className="mt-6 flex flex-col gap-4 border-y border-line py-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="mt-6 flex flex-col gap-4 py-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
             <Label as="span" id="make-label">What are you making?</Label>
             <SegmentedControl label="What are you making?" value={kind} onChange={setKind} options={MAKE_OPTIONS} />
@@ -482,7 +482,7 @@ export function Studio() {
         </div>
 
         {/* wishes and the button run under both steps, the full width of the page */}
-        <div className="mt-14 border-t border-line pt-8 lg:mt-12">
+        <div className="mt-14 lg:mt-12">
           <WishField kind={kind} value={wishes[kind]} onChange={(v) => setWishes((w) => ({ ...w, [kind]: v }))} />
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
             <Button onClick={() => void generate()} disabled={!canDesign}>
