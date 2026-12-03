@@ -42,9 +42,8 @@ export const KnickknackSizeSchema = z.object({
   place: z.enum(["shelf", "desk", "windowsill", "doorstep", "centrepiece"] satisfies (typeof PLACES)[number]["id"][]).default(DEFAULT_SIZE.place),
 });
 
-// ─── Editing (shared implementation, knick-knack types) ──────────────────────
+// ─── Inference (shared implementation, knick-knack types) ────────────────────
 
-export const shuffleKnickknack = (rand: () => number = Math.random): KnickknackLook => make.shuffleLookIn<KnickknackLook>(KK, rand);
 export const inferKnickknackLook = (components: { name?: string; material?: string }[], materials: { name: string; color: string[] }[], hint = ""): KnickknackLook =>
   make.inferLookIn<KnickknackLook>(KK, components, materials, hint);
 export const knickknackLookFromModel = (raw: unknown, fallback: KnickknackLook) => make.lookFromModelIn(KK, raw, fallback);
@@ -210,5 +209,3 @@ export function describeKnickknack(look: KnickknackLook): string {
   }
   return bits.join("; ");
 }
-
-export const ALL_KNICKKNACK_PART_IDS = KK.parts.map((p) => p.id);

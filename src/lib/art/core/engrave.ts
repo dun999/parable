@@ -174,12 +174,6 @@ export function ribbonInto(w: PathWriter, pts: Pt[], ws: number[]): void {
   w.close();
 }
 
-export function ribbon(pts: Pt[], ws: number[]): string {
-  const w = new PathWriter();
-  ribbonInto(w, pts, ws);
-  return w.toString();
-}
-
 // ─── Hatching ────────────────────────────────────────────────────────────────
 
 export type Tone = (x: number, y: number, u: number, v: number) => number;

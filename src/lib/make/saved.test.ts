@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PRESET_BY_ID as KK } from "@/lib/knickknack/catalog";
-import { CATALOGS, kindOfLook } from "./catalog";
+import { CATALOGS } from "./catalog";
 import { parseJson, savedLook, toDesignCard } from "./saved";
 
 const row = {
@@ -32,13 +32,13 @@ describe("saved designs", () => {
     const legacy = savedLook("costume", null, [{ name: "Foil helm" }], "The Tin Recycler");
     expect(CATALOGS.costume.slots.every((s) => s in legacy.parts)).toBe(true);
     const wrong = savedLook("costume", JSON.stringify(KK.manor.look), [], "x");
-    expect(kindOfLook(wrong)).toBe("costume");
+    expect(Object.keys(wrong.parts).sort()).toEqual([...CATALOGS.costume.slots].sort());
   });
 
   it("turns rows into cards, treating unknown kinds as costumes", () => {
     const card = toDesignCard({ ...row, kind: "spaceship", componentsJson: "not json" });
     expect(card).toMatchObject({ id: "d1", kind: "costume", name: "The Tin Recycler" });
-    expect(kindOfLook(card.look)).toBe("costume");
+    expect(Object.keys(card.look.parts).sort()).toEqual([...CATALOGS.costume.slots].sort());
     expect(toDesignCard({ ...row, kind: "knickknack" }).kind).toBe("knickknack");
   });
 });

@@ -3,7 +3,6 @@
  * a model's `look`. One implementation, parameterised by the kind's catalog; the costume
  * module's functions are thin wrappers over these.
  */
-import { z } from "zod";
 import { type AnyLook, type CatalogPart, type MakeCatalog, NONE, anyPart } from "./catalog";
 import { type Palette, PartColorsSchema, binColors, colorWord } from "./colors";
 
@@ -61,18 +60,6 @@ export function sameLook(a: AnyLook, b: AnyLook): boolean {
   const slots = Object.keys(a.parts);
   if (slots.length !== Object.keys(b.parts).length) return false;
   return slots.every((s) => a.parts[s] === b.parts[s] && a.colors[s]?.main === b.colors[s]?.main && a.colors[s]?.trim === b.colors[s]?.trim);
-}
-
-/** Zod schema for a look of this kind: every slot present, ids valid for their slot. */
-export function lookSchemaFor(cat: MakeCatalog) {
-  const partId = (slot: string) =>
-    z.string().refine((id) => (id === NONE && cat.optionalSlots.includes(slot)) || cat.partById[id]?.slot === slot, {
-      message: `Unknown ${slot} part`,
-    });
-  return z.object({
-    parts: z.object(Object.fromEntries(cat.slots.map((s) => [s, partId(s)]))),
-    colors: z.object(Object.fromEntries(cat.slots.map((s) => [s, PartColorsSchema]))),
-  });
 }
 
 // ─── Inference from an AI design ─────────────────────────────────────────────

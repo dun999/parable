@@ -10,7 +10,7 @@ import { stripFences, type IdentifiedMaterial } from "./materialAnalysis";
 import type { MeasurementsInput } from "@/lib/types";
 import { type CostumeLook, SLOTS } from "@/lib/costume/catalog";
 import { inferLook, lookFromModel } from "@/lib/costume/look";
-import type { KnickknackLook, KnickknackSize } from "@/lib/knickknack/catalog";
+import { type KnickknackLook, type KnickknackSize, SLOTS as KNICKKNACK_SLOTS } from "@/lib/knickknack/catalog";
 import type { AnyLook } from "@/lib/make/catalog";
 import { inferKnickknackLook, knickknackLookFromModel, placeLabel, resolveSize, withLedRule } from "@/lib/knickknack/look";
 
@@ -54,8 +54,6 @@ export type KnickknackDesignResponse = z.infer<typeof CostumeDesignResponseSchem
 
 /** A design of either kind, as the generate route returns it. */
 export type DesignResponse = z.infer<typeof CostumeDesignResponseSchema> & { look: AnyLook };
-export type CostumeComponent = z.infer<typeof CostumeComponentSchema>;
-export type AssemblyStep = z.infer<typeof AssemblyStepSchema>;
 
 // ─── Generation ───────────────────────────────────────────────────────────────
 
@@ -185,7 +183,7 @@ export async function generateKnickknack(
 
   const inferred = inferKnickknackLook(data.components, materials, `${data.costumeName} ${preferences ?? ""}`);
   const { look, slotsFromModel } = knickknackLookFromModel(rawLookOf(parsed), inferred);
-  console.info(`Knick-knack generation: ${provider}/${model}, ${tokensUsed} tokens, look ${slotsFromModel}/4 slots from the model`);
+  console.info(`Knick-knack generation: ${provider}/${model}, ${tokensUsed} tokens, look ${slotsFromModel}/${KNICKKNACK_SLOTS.length} slots from the model`);
 
   // Whatever the model wrote, the battery-light rule leads the safety notes.
   return { design: { ...data, safetyNotes: withLedRule(data.safetyNotes), look }, tokensUsed, model };

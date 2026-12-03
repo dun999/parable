@@ -29,7 +29,6 @@ export const OPENROUTER_DEFAULTS: Record<AiJob, string> = {
 const MODEL_LABELS: Record<string, string> = {
   "google/gemini-2.5-flash-lite": "Gemini 2.5 Flash Lite",
   "deepseek/deepseek-v4.1-flash-1017": "DeepSeek V4.1 Flash",
-  "deepseek/deepseek-v4.1-flash-1017-boundless": "DeepSeek V4.1 Flash",
   "black-forest-labs/flux-3-image-klein": "FLUX.3 Klein",
   "google/gemini-3.1-flash-lite-image": "Nano Banana 2 Lite",
   "google/gemini-3.1-flash-image": "Nano Banana 2",

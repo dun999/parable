@@ -1,26 +1,15 @@
 /**
- * Costume looks: validation, editing, palettes, keyword inference and the build plan
- * derived from a look. Pure functions, shared by client and server. The slot-generic
+ * Costume looks: validation, editing, keyword inference and the build plan derived
+ * from a look. Pure functions, shared by client and server. The slot-generic
  * logic lives in lib/make/look.ts (shared with knick-knacks); these wrappers keep the
  * costume names and types.
  */
 import { z } from "zod";
-import {
-  type CostumeLook,
-  type LookParts,
-  NONE,
-  OPTIONAL_SLOTS,
-  PART_BY_ID,
-  PARTS,
-  SLOTS,
-  type Slot,
-} from "./catalog";
+import { type CostumeLook, NONE, OPTIONAL_SLOTS, PART_BY_ID, SLOTS, type Slot } from "./catalog";
 import type { MeasurementsInput } from "@/lib/types";
 import { CATALOGS } from "@/lib/make/catalog";
-import { PartColorsSchema, type Palette } from "@/lib/make/colors";
+import { PartColorsSchema } from "@/lib/make/colors";
 import * as make from "@/lib/make/look";
-
-export { ColorSchema, PALETTES, PAINT_POTS, binColors, colorFromName, colorWord, type Palette } from "@/lib/make/colors";
 
 const COSTUME = CATALOGS.costume;
 
@@ -48,14 +37,6 @@ export const LookSchema = z.object({
   }),
 });
 
-export function defaultColorsFor(id: string): { main: string; trim: string } {
-  return make.defaultColorsFor(id);
-}
-
-export function cloneLook(l: CostumeLook): CostumeLook {
-  return make.cloneLook(l);
-}
-
 /** Swap a part. Colors reset to the new part's defaults unless `keepColors`. */
 export function withPart(l: CostumeLook, slot: Slot, id: string, keepColors = false): CostumeLook {
   return make.withPart(l, slot, id, keepColors);
@@ -65,21 +46,8 @@ export function withColor(l: CostumeLook, slot: Slot, role: "main" | "trim", hex
   return make.withColor(l, slot, role, hex);
 }
 
-/** Apply one palette across every slot. */
-export function withPalette(l: CostumeLook, palette: Palette): CostumeLook {
-  return make.withPaletteIn(COSTUME, l, palette);
-}
-
 export function shuffleLook(rand: () => number = Math.random): CostumeLook {
   return make.shuffleLookIn<CostumeLook>(COSTUME, rand);
-}
-
-export function lookFromParts(parts: LookParts): CostumeLook {
-  return make.lookFromPartsIn<CostumeLook>(COSTUME, parts);
-}
-
-export function sameLook(a: CostumeLook, b: CostumeLook): boolean {
-  return make.sameLook(a, b);
 }
 
 // ─── Inference from an AI design ─────────────────────────────────────────────
@@ -233,5 +201,3 @@ export const DEFAULT_SAFETY = [
 export function describeLook(look: CostumeLook): string {
   return make.describeLookIn(COSTUME, look);
 }
-
-export const ALL_PART_IDS = PARTS.map((p) => p.id);

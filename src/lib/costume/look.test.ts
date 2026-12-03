@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { NONE, OPTIONAL_SLOTS, PARTS, PART_BY_ID, PRESET_BY_ID, PRESETS, SLOTS, partsForSlot } from "./catalog";
+import { CATALOGS } from "@/lib/make/catalog";
+import { binColors, colorFromName } from "@/lib/make/colors";
+import { NONE, OPTIONAL_SLOTS, PARTS, PART_BY_ID, PRESET_BY_ID, PRESETS, SLOTS } from "./catalog";
 import {
   DEFAULT_SAFETY,
   LookSchema,
   assemblyFromPlan,
-  binColors,
   buildPlan,
-  colorFromName,
   describeLook,
   lookFromModel,
   sizeRecipe,
@@ -19,7 +19,7 @@ const witch = PRESET_BY_ID.witch.look;
 describe("catalog", () => {
   it("has unique part ids and at least one part per slot", () => {
     expect(new Set(PARTS.map((p) => p.id)).size).toBe(PARTS.length);
-    for (const slot of SLOTS) expect(partsForSlot(slot).length).toBeGreaterThan(0);
+    for (const slot of SLOTS) expect(CATALOGS.costume.partsForSlot(slot).length).toBeGreaterThan(0);
   });
 
   it("only leaves optional slots empty in presets, and every preset look validates", () => {

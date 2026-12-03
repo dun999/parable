@@ -11,7 +11,6 @@ import {
   buildLookRenderPrompt,
   buildMaterialAnalysisPrompt,
   buildCostumeGenerationPrompt,
-  buildRenderPrompt,
   sanitizePreference,
 } from "./prompts";
 
@@ -55,14 +54,6 @@ describe("buildCostumeGenerationPrompt", () => {
     for (const field of ["costumeName", "components", "assemblySteps", "safetyNotes", "wasteDivertedKg", "difficultyLevel"]) {
       expect(prompt).toContain(field);
     }
-  });
-});
-
-describe("buildRenderPrompt", () => {
-  it("includes costume name and render prompt", () => {
-    const result = buildRenderPrompt("Cardboard Knight", "A knight in shining cardboard");
-    expect(result).toContain("Cardboard Knight");
-    expect(result).toContain("knight in shining cardboard");
   });
 });
 

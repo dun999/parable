@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as costume from "@/lib/costume/catalog";
 import { renderKnickknackSvg, renderPartSvg } from "@/lib/art/render";
 import { flattenSvgColors } from "@/lib/art/flatten";
-import { CATALOGS, findPreset, kindOfLook } from "@/lib/make/catalog";
+import { CATALOGS, findPreset } from "@/lib/make/catalog";
 import { withPaletteIn } from "@/lib/make/look";
 import { PALETTES } from "@/lib/make/colors";
 import { NONE, OPTIONAL_SLOTS, PARTS, PART_BY_ID, PRESETS, PRESET_BY_ID, SIZES, SLOTS, partsForSlot } from "./catalog";
@@ -44,7 +44,7 @@ describe("knick-knack catalog", () => {
     expect(PRESETS).toHaveLength(4);
     for (const preset of PRESETS) {
       expect(KnickknackLookSchema.safeParse(preset.look).success).toBe(true);
-      expect(kindOfLook(preset.look)).toBe("knickknack");
+      expect(Object.keys(preset.look.parts).sort()).toEqual([...SLOTS].sort());
       for (const slot of SLOTS) if (preset.look.parts[slot] === NONE) expect(OPTIONAL_SLOTS).toContain(slot);
     }
   });

@@ -136,8 +136,3 @@ export function findPreset(id: string | null | undefined): CatalogPreset | null 
 
 /** Every preset, costumes first. */
 export const ALL_PRESETS: CatalogPreset[] = [...CATALOGS.costume.presets, ...CATALOGS.knickknack.presets];
-
-/** Which kind a look belongs to, read from its slot names. */
-export function kindOfLook(look: { parts: Record<string, unknown> }): MakeKind {
-  return "body" in look.parts ? "knickknack" : "costume";
-}

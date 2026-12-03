@@ -210,7 +210,3 @@ export function buildLookRenderPrompt(costumeName: string, description: string, 
     : "";
   return `A full-length photograph of a person wearing a homemade Halloween costume called ${name}, built entirely from recycled household materials: ${description}.${ref} Visible cardboard edges, tape, stitching and paper texture, clearly handmade. Standing on a porch at dusk, warm pumpkin-lantern light, softly blurred background. No text, no logos.`;
 }
-
-export function buildRenderPrompt(costumeName: string, renderPrompt: string): string {
-  return `A person wearing a creative Halloween costume: ${costumeName}. ${renderPrompt}. The costume is made from recycled household materials. Artistic illustration style, warm Halloween lighting, full-body shot showing the complete costume. High quality, detailed, vibrant colors.`;
-}

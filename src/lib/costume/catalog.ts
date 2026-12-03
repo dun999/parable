@@ -351,10 +351,6 @@ export const PARTS: PartDef[] = [
 
 export const PART_BY_ID: Record<string, PartDef> = Object.fromEntries(PARTS.map((p) => [p.id, p]));
 
-export function partsForSlot(slot: Slot): PartDef[] {
-  return PARTS.filter((p) => p.slot === slot);
-}
-
 export type LookParts = Record<Slot, string>;
 export type LookColors = Record<Slot, PartColors>;
 
