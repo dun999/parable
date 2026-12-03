@@ -6,6 +6,8 @@
 
 **[useparable.xyz](https://useparable.xyz)** · Built with [Kiro](https://kiro.dev) for Kiroween 2026, **Frankenstein** category
 
+> **Judges, start here:** open [useparable.xyz](https://useparable.xyz) and pick a figure under **Start from one of ours**, or go to the [studio](https://useparable.xyz/design) and photograph or type a few materials. The first 3 designs need no sign-in. For saved designs and gallery sharing without an account, use **Continue as a guest** on the [sign-in page](https://useparable.xyz/auth/signin). How Kiro was used is [below](#how-kiro-was-used), and the specs, steering, hooks and agents are in [`.kiro/`](.kiro).
+
 ---
 
 ## What is Parable?
