@@ -1,8 +1,9 @@
 "use client";
 
 import { type CSSProperties, useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { type CostumeLook, DRAW_ORDER, NONE, PART_BY_ID, SLOT_LABEL, type Slot } from "@/lib/costume/catalog";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { type AnyLook, NONE, anyPart, catalogFor } from "@/lib/make/catalog";
+import type { MakeKind } from "@/lib/make/kind";
 import { cn } from "@/lib/utils";
 
 const cache = new Map<string, Promise<string>>();
@@ -39,48 +40,55 @@ function usePartMarkup(ids: string[]): Record<string, string> {
 }
 
 interface FigurePreviewProps {
-  look: CostumeLook;
+  /** Costume (400×760 figure canvas, the default) or knick-knack (400×400 shelf canvas). */
+  kind?: MakeKind;
+  look: AnyLook;
   /** Temporarily show this part in a slot (hover preview). */
-  peek?: { slot: Slot; id: string } | null;
-  selected?: Slot | null;
-  onSelectSlot?: (slot: Slot) => void;
+  peek?: { slot: string; id: string } | null;
+  selected?: string | null;
+  onSelectSlot?: (slot: string) => void;
   className?: string;
   /** Show the jar-lid base. */
   base?: boolean;
   label?: string;
 }
 
-/** A costume built from inline, recolorable part layers. */
-export function FigurePreview({ look, peek, selected, onSelectSlot, className, base = true, label }: FigurePreviewProps) {
+/** A costume or knick-knack built from inline, recolorable part layers. */
+export function FigurePreview({ kind = "costume", look, peek, selected, onSelectSlot, className, base = true, label }: FigurePreviewProps) {
+  const cat = catalogFor(kind);
+  const reduced = useReducedMotion();
   const parts = useMemo(() => {
     const p = { ...look.parts };
     if (peek) p[peek.slot] = peek.id;
     return p;
   }, [look.parts, peek]);
-  const ids = DRAW_ORDER.map((s) => parts[s]).filter((id): id is string => !!id && id !== NONE);
+  const ids = cat.drawOrder.map((s) => parts[s]).filter((id): id is string => !!id && id !== NONE);
   const markup = usePartMarkup(ids);
-  const [hover, setHover] = useState<Slot | null>(null);
+  const [hover, setHover] = useState<string | null>(null);
 
   const style = useMemo(() => {
     const st: Record<string, string> = {};
-    for (const s of DRAW_ORDER) {
-      const c = peek?.slot === s ? PART_BY_ID[peek.id]?.defaults ?? look.colors[s] : look.colors[s];
+    for (const s of cat.drawOrder) {
+      // An empty slot sets nothing, so a knick-knack's windows stay dark without a light.
+      if (!parts[s] || parts[s] === NONE) continue;
+      const c = peek?.slot === s ? anyPart(peek.id)?.defaults ?? look.colors[s] : look.colors[s];
+      if (!c) continue;
       st[`--${s}-main`] = c.main;
       st[`--${s}-trim`] = c.trim;
     }
     return st as CSSProperties;
-  }, [look.colors, peek]);
+  }, [cat.drawOrder, parts, look.colors, peek]);
 
   const interactive = !!onSelectSlot;
-  const slotFromEvent = (e: React.SyntheticEvent): Slot | null => {
+  const slotFromEvent = (e: React.SyntheticEvent): string | null => {
     const el = (e.target as Element).closest?.("[data-slot]");
-    return (el?.getAttribute("data-slot") as Slot | null) ?? null;
+    return el?.getAttribute("data-slot") ?? null;
   };
 
   return (
     <div
-      className={cn("figure-colors relative aspect-[400/760] select-none", className)}
-      style={style}
+      className={cn("figure-colors relative select-none", className)}
+      style={{ ...style, aspectRatio: `${cat.canvas.w} / ${cat.canvas.h}` }}
       role={label ? "img" : undefined}
       aria-label={label}
       onPointerOver={interactive ? (e) => setHover(slotFromEvent(e)) : undefined}
@@ -89,9 +97,9 @@ export function FigurePreview({ look, peek, selected, onSelectSlot, className, b
     >
       {base && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src="/art/base.svg" alt="" className="pointer-events-none absolute inset-0 h-full w-full" draggable={false} />
+        <img src={cat.baseArt} alt="" className="pointer-events-none absolute inset-0 h-full w-full" draggable={false} />
       )}
-      {DRAW_ORDER.map((slot) => {
+      {cat.drawOrder.map((slot) => {
         const id = parts[slot];
         if (!id || id === NONE) return null;
         const svg = markup[id];
@@ -100,10 +108,10 @@ export function FigurePreview({ look, peek, selected, onSelectSlot, className, b
           <AnimatePresence key={slot} initial={false} mode="popLayout">
             <motion.div
               key={id}
-              initial={{ opacity: 0, y: -10, scale: 0.985 }}
+              initial={reduced ? false : { opacity: 0, y: -10, scale: 0.985 }}
               animate={{ opacity: svg ? 1 : 0, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 6, transition: { duration: 0.18 } }}
-              transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+              exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: 6, transition: { duration: 0.18 } }}
+              transition={reduced ? { duration: 0 } : { duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
               className={cn("fig-layer absolute inset-0", interactive && "cursor-pointer", lit && "fig-layer-lit")}
               aria-hidden="true"
               dangerouslySetInnerHTML={svg ? { __html: svg } : undefined}
@@ -112,8 +120,8 @@ export function FigurePreview({ look, peek, selected, onSelectSlot, className, b
         );
       })}
       {interactive && hover && (
-        <span className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-night/80 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-paper backdrop-blur">
-          {SLOT_LABEL[hover]} · {PART_BY_ID[parts[hover]]?.name}
+        <span className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 whitespace-nowrap rounded-lg border border-line bg-ground-raised px-3 py-1.5 text-caption text-ink shadow-lg shadow-black/40">
+          {cat.slotLabel[hover]}: {anyPart(parts[hover] ?? NONE)?.name}
         </span>
       )}
     </div>

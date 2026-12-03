@@ -19,7 +19,7 @@ const buttonVariants = cva(
           "bg-accent text-ground hover:bg-accent-hover disabled:border disabled:border-line-strong disabled:bg-ground-raised disabled:text-ink-muted",
         outline:
           "border border-line-strong bg-transparent text-ink hover:border-ink/60 hover:bg-ink/[0.05] disabled:text-ink-muted disabled:hover:bg-transparent",
-        secondary: "link-underline px-1 text-ink-body hover:text-ink disabled:text-ink-muted disabled:no-underline",
+        secondary: "link-underline px-0 text-ink-body hover:text-ink disabled:text-ink-muted disabled:no-underline",
         icon: "text-ink-body hover:bg-ink/[0.07] hover:text-ink disabled:text-ink-faint disabled:hover:bg-transparent",
       },
       size: {
@@ -29,8 +29,8 @@ const buttonVariants = cva(
       },
     },
     compoundVariants: [
-      { variant: "secondary", size: "md", className: "px-1" },
-      { variant: "secondary", size: "sm", className: "px-1" },
+      { variant: "secondary", size: "md", className: "px-0" },
+      { variant: "secondary", size: "sm", className: "px-0" },
     ],
     defaultVariants: { variant: "primary", size: "md" },
   },

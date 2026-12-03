@@ -444,7 +444,7 @@ export function Studio({ models }: { models: StudioModels }) {
               )}
 
               <div className="mt-16">
-                <Customizer look={look} onChange={setLook} binColors={palette} original={draft.original} history={historyCtl} />
+                <Customizer look={look} onChange={(l) => setLook(l as CostumeLook)} binColors={palette} original={draft.original} history={historyCtl} />
               </div>
 
               <div className="mt-32 grid gap-24 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-20">

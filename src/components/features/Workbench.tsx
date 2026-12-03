@@ -1,23 +1,42 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { PRESETS, type CostumeId } from "@/lib/costume/catalog";
+import { ALL_PRESETS, catalogFor } from "@/lib/make/catalog";
+import { KIND_LABEL } from "@/lib/make/kind";
+import { Button } from "@/components/ui/Button";
+import { Label } from "@/components/ui/Label";
 import { cn } from "@/lib/utils";
 
-/** Where each miniature was set down on the table: radius (0–1) and angle (deg, 0 = front). */
-const SPOTS: Record<CostumeId, { r: number; phi: number; size: number }> = {
+/**
+ * Where each miniature was set down on the table: radius (0–1), angle (deg, 0 = front) and
+ * scale. Costumes and knick-knacks alternate around the rim; the Boxbot starts in front.
+ */
+const SPOTS: Record<string, { r: number; phi: number; size: number }> = {
   boxbot: { r: 0.56, phi: 0, size: 1 },
+  manor: { r: 0.68, phi: 52, size: 1 },
   knight: { r: 0.63, phi: 104, size: 1.05 },
+  lantern: { r: 0.66, phi: 158, size: 1 },
   witch: { r: 0.44, phi: 214, size: 1.02 },
+  pumpkin: { r: 0.7, phi: 246, size: 1 },
   scarecrow: { r: 0.6, phi: 279, size: 0.98 },
+  potion: { r: 0.68, phi: 322, size: 1 },
 };
 
-/** Figure SVG geometry: base center sits at (200, 706) on a 400×760 canvas. */
-const FIG_ASPECT = 400 / 760;
-const FIG_BASE_Y = 706 / 760;
+/** Every piece, with its art and canvas geometry (both canvases share one scale). */
+const PIECES = ALL_PRESETS.filter((p) => SPOTS[p.id]).map((p) => {
+  const cat = catalogFor(p.kind);
+  return {
+    ...p,
+    src: cat.presetArt(p.id),
+    aspect: cat.canvas.w / cat.canvas.h,
+    baseY: cat.canvas.baseY / cat.canvas.h,
+    /** Canvas height relative to the 760-unit figure canvas. */
+    height: cat.canvas.h / 760,
+    spot: SPOTS[p.id]!,
+  };
+});
 /** Table ellipse ratio (how far we look down onto it). */
 const K = 0.3;
 const HOLD_MS = 4800;
@@ -44,7 +63,7 @@ const BARK = Array.from({ length: 150 }, (_, i) => {
   return { a, len, off, w: 0.8 + ((Math.sin(i * 3.7) + 1) / 2) * 1.6 };
 });
 
-export function Workbench() {
+export function Workbench({ captionClassName }: { captionClassName?: string } = {}) {
   const stageRef = useRef<HTMLDivElement>(null);
   const discRef = useRef<HTMLDivElement>(null);
   const barkRef = useRef<SVGPathElement>(null);
@@ -109,19 +128,19 @@ export function Workbench() {
     }
     let best = 0;
     let bestD = Infinity;
-    PRESETS.forEach((p, i) => {
-      const spot = SPOTS[p.id];
+    PIECES.forEach((p, i) => {
+      const spot = p.spot;
       const a = ((spot.phi + r) * Math.PI) / 180;
       const z = Math.cos(a); // 1 = front, -1 = back
       const X = g.cx + g.R * spot.r * Math.sin(a);
       const Y = g.cy + g.R * K * spot.r * z;
       const depth = spot.r * z;
       const s = spot.size * (0.84 + 0.2 * (depth + 1) / 2);
-      const fh = g.fig;
-      const fw = fh * FIG_ASPECT;
+      const fh = g.fig * p.height;
+      const fw = fh * p.aspect;
       const el = figRefs.current[i];
       if (el) {
-        el.style.transform = `translate3d(${(X - fw / 2).toFixed(1)}px, ${(Y - fh * FIG_BASE_Y).toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
+        el.style.transform = `translate3d(${(X - fw / 2).toFixed(1)}px, ${(Y - fh * p.baseY).toFixed(1)}px, 0) scale(${s.toFixed(3)})`;
         el.style.zIndex = String(1000 + Math.round(Y));
         // further back = further from the candle; darken rather than fade so nothing looks ghostly
         el.style.filter = `brightness(${(0.62 + 0.38 * ((z + 1) / 2)).toFixed(3)})`;
@@ -153,8 +172,8 @@ export function Workbench() {
     const snapTarget = (from: number) => {
       let best = from;
       let bestD = Infinity;
-      for (const p of PRESETS) {
-        const target = from - wrap180(SPOTS[p.id].phi + from);
+      for (const p of PIECES) {
+        const target = from - wrap180(p.spot.phi + from);
         const d = Math.abs(target - from);
         if (d < bestD) { bestD = d; best = target; }
       }
@@ -179,9 +198,9 @@ export function Workbench() {
           tween.current = { from: rot.current, to, start: now, dur: reduced.current ? 1 : 700 };
         }
       } else if (!reduced.current && visible.current && !document.hidden && now > holdUntil && now - lastInteract.current > 9000) {
-        // present the next costume: turn so the next one along comes to the front
+        // present the next piece: turn so the next one along comes to the front
         const cur = snapTarget(rot.current);
-        const order = PRESETS.map((p) => SPOTS[p.id].phi).sort((a, b) => a - b);
+        const order = PIECES.map((p) => p.spot.phi).sort((a, b) => a - b);
         const curPhi = ((-cur % 360) + 360) % 360;
         const idx = order.findIndex((phi) => Math.abs(wrap180(phi - curPhi)) < 1);
         const nextPhi = order[(idx + 1) % order.length] ?? 0;
@@ -197,19 +216,19 @@ export function Workbench() {
 
   // ── Input ───────────────────────────────────────────────────────────────
   const goTo = useCallback((i: number) => {
-    const p = PRESETS[i];
+    const p = PIECES[i];
     if (!p) return;
     lastInteract.current = performance.now();
     setTouched(true);
     vel.current = 0;
     const from = rot.current;
-    const to = from - wrap180(SPOTS[p.id].phi + from);
+    const to = from - wrap180(p.spot.phi + from);
     tween.current = { from, to, start: performance.now(), dur: reduced.current ? 1 : 900 };
   }, []);
 
   const step = useCallback((dir: 1 | -1) => {
-    // the next costume in turning order
-    const order = PRESETS.map((p, i) => ({ i, phi: SPOTS[p.id].phi })).sort((a, b) => a.phi - b.phi);
+    // the next piece in turning order
+    const order = PIECES.map((p, i) => ({ i, phi: p.spot.phi })).sort((a, b) => a.phi - b.phi);
     const pos = order.findIndex((o) => o.i === active);
     const next = order[(pos - dir + order.length) % order.length];
     if (next) goTo(next.i);
@@ -254,8 +273,8 @@ export function Workbench() {
       const from = rot.current;
       let to = from;
       let bestD = Infinity;
-      for (const p of PRESETS) {
-        const t = from - wrap180(SPOTS[p.id].phi + from);
+      for (const p of PIECES) {
+        const t = from - wrap180(p.spot.phi + from);
         if (Math.abs(t - from) < bestD) { bestD = Math.abs(t - from); to = t; }
       }
       tween.current = { from, to, start: performance.now(), dur: 600 };
@@ -266,8 +285,9 @@ export function Workbench() {
     if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); }
   };
 
-  const current = PRESETS[active] ?? PRESETS[0]!;
+  const current = PIECES[active] ?? PIECES[0]!;
   const g = size;
+  const calm = useReducedMotion();
 
   return (
     <div className="relative flex h-full flex-col">
@@ -275,14 +295,14 @@ export function Workbench() {
         ref={stageRef}
         role="region"
         aria-roledescription="carousel"
-        aria-label="Work table with four costume miniatures. Use the left and right arrow keys to turn it."
+        aria-label="Work table with four costumes and four knick-knacks. Use the left and right arrow keys to turn it."
         tabIndex={0}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className="relative min-h-0 flex-1 cursor-grab select-none outline-none [touch-action:pan-y] active:cursor-grabbing focus-visible:ring-1 focus-visible:ring-ember/40 rounded-[40px]"
+        className="relative min-h-0 flex-1 cursor-grab select-none rounded-lg [touch-action:pan-y] active:cursor-grabbing"
       >
         {g && (
           <>
@@ -338,18 +358,18 @@ export function Workbench() {
               }}
             />
 
-            {PRESETS.map((p, i) => (
+            {PIECES.map((p, i) => (
               <div key={p.id} ref={(el) => { shadowRefs.current[i] = el; }} className="pointer-events-none absolute left-0 top-0" aria-hidden="true">
                 <div className={cn("h-full w-full rounded-[50%] bg-black/60 blur-[6px]", !reduced.current && "animate-shadow-in")} style={{ animationDelay: `${300 + i * 170}ms` }} />
               </div>
             ))}
 
-            {PRESETS.map((p, i) => (
+            {PIECES.map((p, i) => (
               <div
                 key={p.id}
                 ref={(el) => { figRefs.current[i] = el; }}
-                className="absolute left-0 top-0 origin-[50%_92.9%] will-change-transform"
-                style={{ width: g.fig * FIG_ASPECT, height: g.fig }}
+                className="absolute left-0 top-0 will-change-transform"
+                style={{ width: g.fig * p.height * p.aspect, height: g.fig * p.height, transformOrigin: `50% ${(p.baseY * 100).toFixed(1)}%` }}
               >
                 <button
                   type="button"
@@ -360,7 +380,7 @@ export function Workbench() {
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={`/art/figure/${p.id}.svg`}
+                    src={p.src}
                     alt=""
                     draggable={false}
                     decoding="async"
@@ -381,55 +401,40 @@ export function Workbench() {
         {/* hint */}
         <div
           className={cn(
-            "pointer-events-none absolute bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap font-mono text-[10px] uppercase tracking-[0.28em] text-bone-faint transition-opacity duration-700",
+            "pointer-events-none absolute bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap text-caption text-ink-muted transition-opacity duration-200",
             touched || !landed ? "opacity-0" : "opacity-100",
           )}
           aria-hidden="true"
         >
-          <svg width="34" height="10" viewBox="0 0 34 10" className="text-ember/70"><path d="M1 5c6-5 26-5 32 0M28 1l5 4-5 4M6 1 1 5l5 4" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
-          Drag to turn the table
+          <svg width="30" height="10" viewBox="0 0 34 10"><path d="M1 5c6-5 26-5 32 0M28 1l5 4-5 4M6 1 1 5l5 4" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
+          Drag to turn
         </div>
       </div>
 
-      {/* caption for the costume in front */}
-      <div className="relative z-[3000] mt-2 flex items-end justify-between gap-6 px-1">
-        <div className="min-h-[124px] max-w-md" aria-live="polite">
+      {/* caption for the piece in front: kind, name, one line, and the arrows */}
+      <div className={cn("relative z-[3000] mt-3 flex items-end justify-between gap-6", captionClassName)}>
+        <div className="min-h-[104px] max-w-md" aria-live="polite">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={current.id}
-              initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              exit={{ opacity: 0, y: -6, filter: "blur(4px)" }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+              initial={calm ? false : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={calm ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0 }}
+              transition={{ duration: calm ? 0 : 0.15 }}
             >
-              <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-ember">
-                No. {String(active + 1).padStart(2, "0")} · {current.hours} h build
-              </p>
-              <h2 className="mt-2 font-display text-3xl leading-none text-bone md:text-[2.4rem]">{current.name}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-bone-muted">{current.tagline}</p>
-              <p className="mt-1.5 font-mono text-[11px] leading-relaxed text-bone-faint">{current.materials}</p>
+              <Label>{KIND_LABEL[current.kind].title}</Label>
+              <h2 className="mt-0.5 font-display text-h3-sm text-ink lg:text-h3">{current.name}</h2>
+              <p className="mt-1 text-small text-ink-body">{current.tagline}</p>
             </motion.div>
           </AnimatePresence>
         </div>
-        <div className="flex shrink-0 flex-col items-end gap-4">
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={() => step(-1)} className="grid h-10 w-10 place-items-center rounded-full bg-bone/[0.06] text-bone-soft transition hover:bg-bone/[0.12] hover:text-bone" aria-label="Turn to the previous costume">
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            </button>
-            <button type="button" onClick={() => step(1)} className="grid h-10 w-10 place-items-center rounded-full bg-bone/[0.06] text-bone-soft transition hover:bg-bone/[0.12] hover:text-bone" aria-label="Turn to the next costume">
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </button>
-          </div>
-          <Link
-            href={`/design?remix=${current.id}`}
-            className="group inline-flex items-center gap-2 text-sm text-bone-soft transition-colors hover:text-ember"
-          >
-            <span className="relative">
-              Remix this one
-              <span className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-ember transition-transform duration-300 group-hover:scale-x-100" />
-            </span>
-            <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />
-          </Link>
+        <div className="flex shrink-0 items-center gap-1">
+          <Button variant="icon" onClick={() => step(-1)} aria-label="Turn to the previous piece">
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          </Button>
+          <Button variant="icon" onClick={() => step(1)} aria-label="Turn to the next piece">
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Button>
         </div>
       </div>
     </div>
