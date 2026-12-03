@@ -402,7 +402,7 @@ export function Workbench({ captionClassName }: { captionClassName?: string } = 
         {/* hint */}
         <div
           className={cn(
-            "pointer-events-none absolute bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap text-caption text-ink-muted transition-opacity duration-200",
+            "pointer-events-none absolute bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap text-caption text-ink-body transition-opacity duration-200",
             touched || !landed ? "opacity-0" : "opacity-100",
           )}
           aria-hidden="true"

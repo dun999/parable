@@ -23,7 +23,8 @@ export function SizeFields({ value, onChange }: { value: KnickknackSize; onChang
           label="Size"
           value={value.preset}
           onChange={(preset) => onChange({ ...value, preset })}
-          options={SIZES.map((s) => ({ value: s.id, label: <span>{s.label} <span className="nums opacity-70">{s.heightCm} cm</span></span> }))}
+          // below 380px the unit is read out but not shown, so three sizes fit; the fields below show "cm"
+          options={SIZES.map((s) => ({ value: s.id, label: <span>{s.label} <span className="nums opacity-70">{s.heightCm}<span className="max-[379px]:sr-only"> cm</span></span></span> }))}
         />
       </div>
       <div className="grid grid-cols-2 gap-4">

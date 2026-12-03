@@ -75,16 +75,16 @@ export default async function ProfilePage({ searchParams }: { searchParams: { ki
   return (
     <div className="pb-20 pt-16 lg:pb-28">
       <Container className="pt-8 lg:pt-10">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-6">
-          {user.image ? (
-            <Image src={user.image} alt="" width={56} height={56} className="h-14 w-14 shrink-0 rounded-full border border-line" />
-          ) : (
-            <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-line bg-ground-raised" aria-hidden="true">
-              <Mark className="h-8 w-8" />
-            </span>
-          )}
+        <div className="flex flex-wrap items-end gap-x-5 gap-y-6">
           {/* min width: on phones the button drops under the name instead of squeezing it */}
           <div className="min-w-[12rem] flex-1">
+            {user.image ? (
+              <Image src={user.image} alt="" width={56} height={56} className="mb-5 h-14 w-14 rounded-full border border-line" />
+            ) : (
+              <span className="mb-5 grid h-14 w-14 place-items-center rounded-full border border-line bg-ground-raised" aria-hidden="true">
+                <Mark className="h-8 w-8" />
+              </span>
+            )}
             <Heading level={1} size="h2">{user.name ?? "Your designs"}</Heading>
             {user.email && <p className="mt-1 truncate text-small text-ink-body">{user.email}</p>}
             <p className="mt-0.5 text-caption text-ink-muted">Joined {since}</p>

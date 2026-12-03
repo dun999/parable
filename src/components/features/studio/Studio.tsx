@@ -119,10 +119,11 @@ function PresetStarter({ kind, onPick, className }: { kind: MakeKind; onPick: (p
 function StepHead({ n, id, title, sub }: { n: number; id: string; title: string; sub: string }) {
   return (
     <div className="mb-5">
-      <div className="flex items-center gap-3">
+      {/* the number sits inside the heading (aria-hidden), so the heading's edge is the grid's edge */}
+      <h2 id={id} className="flex items-center gap-3 font-display text-h3-sm text-ink lg:text-h3">
         <StepNumber n={n} />
-        <h2 id={id} className="font-display text-h3-sm text-ink lg:text-h3">{title}</h2>
-      </div>
+        {title}
+      </h2>
       <p className="mt-2 max-w-md text-small text-ink-body">{sub}</p>
     </div>
   );

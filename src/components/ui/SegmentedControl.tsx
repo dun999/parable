@@ -20,7 +20,7 @@ interface SegmentedControlProps<T extends string> {
   className?: string;
 }
 
-const SEGMENT = "inline-flex h-10 items-center justify-center px-4 text-small transition-colors duration-150 [&:not(:first-child)]:border-l [&:not(:first-child)]:border-line-strong";
+const SEGMENT = "inline-flex h-10 items-center justify-center whitespace-nowrap px-2.5 text-small transition-colors duration-150 sm:px-4 [&:not(:first-child)]:border-l [&:not(:first-child)]:border-line-strong";
 const ON = "bg-ink text-ground";
 const OFF = "text-ink-body hover:bg-ink/[0.06] hover:text-ink";
 
