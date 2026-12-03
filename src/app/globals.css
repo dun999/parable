@@ -59,15 +59,6 @@
 
 }
 
-/* Geist fonts from local files */
-@font-face {
-  font-family: 'GeistMono';
-  src: url('/fonts/GeistMonoVF.woff') format('woff');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
 /* Inline part layers: only painted strokes take the pointer, so lower layers stay clickable */
 .fig-layer svg { width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .fig-layer svg path { pointer-events: visiblePainted; }
@@ -108,6 +99,70 @@
     --legs-main 450ms, --legs-trim 450ms, --back-main 450ms, --back-trim 450ms, --prop-main 450ms, --prop-trim 450ms,
     --body-main 450ms, --body-trim 450ms, --top-main 450ms, --top-trim 450ms, --decor-main 450ms, --decor-trim 450ms,
     --light-main 600ms, --light-trim 450ms;
+}
+
+/* ── Specimen jars, inlined by LiveJars: the scene tags the groups that move ──────────────
+   Only transforms and opacity are animated. Units are the scene's own (1200×450). */
+.jars-live svg { display: block; width: 100%; height: 100%; }
+.jars-live .jar-liquid, .jars-live .jar-ripple, .jars-live .jar-bubble, .jars-live .jar-specimen { transform-box: fill-box; }
+.jars-live .jar-liquid { transform-origin: 50% 0; animation: jar-slosh 7s ease-in-out infinite; }
+.jars-live .jar-ripple { animation: jar-ripple 5.5s ease-in-out infinite; }
+.jars-live .jar-specimen { transform-origin: 50% 50%; animation: jar-float 9s ease-in-out infinite; }
+.jars-live .jar-bubble { animation: jar-bubble 4s linear infinite; }
+.jars-live.is-paused * { animation-play-state: paused; }
+
+/* the liquid tilts about its surface, so the water line rocks against the glass */
+@keyframes jar-slosh {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-1.1deg) translateY(0.6px); }
+  75% { transform: rotate(1.1deg) translateY(-0.4px); }
+}
+@keyframes jar-ripple {
+  0%, 100% { transform: translateX(0); opacity: 1; }
+  50% { transform: translateX(14px); opacity: 0.3; }
+}
+@keyframes jar-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  30% { transform: translateY(-7px) rotate(-1.6deg); }
+  70% { transform: translateY(5px) rotate(1.2deg); }
+}
+/* rise with a little sideways wander, vanish under the surface, reappear where it started */
+@keyframes jar-bubble {
+  0% { transform: translate(0, 0); opacity: 1; }
+  45% { transform: translate(var(--drift), calc(var(--rise) * 0.5)); }
+  80% { transform: translate(0, var(--rise)); opacity: 0; }
+  80.1% { transform: translate(0, 0); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+
+/* ── TornReveal: a sheet of engraved paper that rips in two and falls away ───────────── */
+.torn-half {
+  position: absolute;
+  inset: 0;
+  background-color: #211c15;
+  background-image:
+    radial-gradient(ellipse at 50% 45%, rgba(239, 227, 200, 0.08), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(239, 227, 200, 0.05) 0 1px, transparent 1px 5px);
+}
+/* the sheet looks whole until it rips; then the pale torn fibres show along the edge */
+.torn-edge { opacity: 0; }
+.is-ripping .torn-edge { opacity: 1; transition: opacity 0.12s; }
+/* each half swings from its bottom outer corner, so the tear opens from the top down */
+.torn-left { transform-origin: 0% 100%; }
+.torn-right { transform-origin: 100% 100%; }
+.is-ripping .torn-left { animation: torn-left 1.1s cubic-bezier(0.45, 0.05, 0.3, 1) forwards; }
+.is-ripping .torn-right { animation: torn-right 1.15s cubic-bezier(0.45, 0.05, 0.3, 1) 0.05s forwards; }
+@keyframes torn-left {
+  0% { transform: none; }
+  18% { transform: translateX(-0.8%) rotate(-0.6deg); }
+  60% { opacity: 1; }
+  100% { transform: translate(-30%, 14%) rotate(-10deg); opacity: 0; }
+}
+@keyframes torn-right {
+  0% { transform: none; }
+  18% { transform: translateX(0.8%) rotate(0.6deg); }
+  60% { opacity: 1; }
+  100% { transform: translate(30%, 18%) rotate(11deg); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

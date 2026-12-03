@@ -261,9 +261,18 @@ export function renderPatternSheet(): string {
 
 // ─── Specimen jars: the three models ─────────────────────────────────────────
 
+// The page shows the jars at 1200×450; the empty sky above the lids (y < 110) is cut off,
+// so the <img> and the inlined, animated copy (LiveJars) line up without any cropping.
 export const JARS_W = 1200;
-export const JARS_H = 560;
+export const JARS_H = 450;
+const JARS_TOP = 110;
 
+/**
+ * Three specimen jars on a shelf. The moving parts carry classes for the landing page's
+ * animation (globals.css, `.jars-live`): `jar-liquid` sloshes, `jar-ripple` drifts,
+ * `jar-bubble` rises (its timing and `--rise` distance inline) and `jar-specimen` floats.
+ * As a plain image nothing moves.
+ */
 export function renderJars(): string {
   const s = new Sheet("jar");
   const pen = new Pen(s, "jars");
@@ -273,7 +282,7 @@ export function renderJars(): string {
   pen.fill(polyD([[20, 500], [1180, 500], [1160, 530], [40, 530]]), "#0f0c0a");
   const centers: Pt[] = [[220, 470], [600, 470], [980, 470]];
   centers.forEach((c, i) => jar(pen, c, i));
-  return s.render([0, 0, JARS_W, JARS_H], { title: "Three specimen jars on a shelf" });
+  return s.render([0, JARS_TOP, JARS_W, JARS_H], { title: "Three specimen jars on a shelf" });
 }
 
 function jar(pen: Pen, base: Pt, kind: number): void {
@@ -285,20 +294,36 @@ function jar(pen: Pen, base: Pt, kind: number): void {
   const body = `M${x0} ${top + 30}Q${x0} ${top + 10} ${x0 + 20} ${top + 6}L${x1 - 20} ${top + 6}Q${x1} ${top + 10} ${x1} ${top + 30}L${x1} ${base[1] - 14}Q${x1} ${base[1]} ${base[0]} ${base[1] + 6}Q${x0} ${base[1]} ${x0} ${base[1] - 14}z`;
   pen.fill(body, `color-mix(in oklab,${glass.color} 10%,${NIGHT})`);
   const clip = pen.s.clip(body);
+  // Animation timing is derived from the jar and bubble index (not pen.rand), so the drawing
+  // itself is unchanged; each jar runs out of step with the others.
+  const lag = (n: number) => `${(n % 7) * 0.45 + kind * 0.9}s`;
   pen.inClip(clip, () => {
-    // liquid
+    // liquid: drawn past the walls and below the floor, so it can tilt without gaps (the jar clips it)
     const ly = top + 70;
-    pen.fill(`M${x0} ${ly}Q${base[0]} ${ly + 10} ${x1} ${ly}V${base[1] + 10}H${x0}z`, liquid.deep, 0.9);
-    pen.s.path(pen.hatchD({ field: linear([x0, ly, x1, base[1]], 0), tone: (x, y) => clamp(0.25 + (1 - Math.abs(x - base[0]) / w) * 0.25 - (y - ly) / 900), width: 1.4, spacing: 3.2 }), { fill: liquid.line, opacity: 0.6 });
+    pen.s.begin({ className: "jar-liquid", style: `animation-delay:${lag(0)}` });
+    pen.fill(`M${x0 - 30} ${ly}L${x0} ${ly}Q${base[0]} ${ly + 10} ${x1} ${ly}L${x1 + 30} ${ly}V${base[1] + 40}H${x0 - 30}z`, liquid.deep, 0.9);
+    pen.s.path(pen.hatchD({ field: linear([x0 - 12, ly, x1 + 12, base[1] + 20], 0), tone: (x, y) => clamp(0.25 + (1 - Math.abs(x - base[0]) / w) * 0.25 - (y - ly) / 900), width: 1.4, spacing: 3.2 }), { fill: liquid.line, opacity: 0.6 });
     pen.line(`M${x0} ${ly}Q${base[0]} ${ly + 10} ${x1} ${ly}`, liquid.hi, 1.4, 0.8);
-    // bubbles
+    // light ripples just under the surface
+    for (let k = 0; k < 3; k++) {
+      const rx = base[0] + [-46, 22, -8][k]!, ry = ly + [9, 16, 26][k]!, half = [34, 26, 18][k]!;
+      pen.s.group({ className: "jar-ripple", style: `animation-delay:${lag(k * 3 + 1)}` }, () => {
+        pen.line(`M${rx - half} ${ry}Q${rx} ${ry + 2.5} ${rx + half} ${ry}`, liquid.hi, 1, 0.45);
+      });
+    }
+    pen.s.end();
+    // bubbles, each rising to just under the surface
     for (let k = 0; k < 14; k++) {
       const p: Pt = [lerp(x0 + 20, x1 - 20, pen.rand()), lerp(ly + 20, base[1] - 20, pen.rand())];
-      pen.line(ellipseD(p, 1.5 + pen.rand() * 3, 1.5 + pen.rand() * 3), PAPER, 0.7, 0.5);
+      const rise = Math.round(ly + 14 - p[1]);
+      const style = `--rise:${rise}px;--drift:${((k * 5) % 9) - 4}px;animation-duration:${(2.6 + -rise / 45).toFixed(1)}s;animation-delay:${lag(k * 3)}`;
+      pen.s.group({ className: "jar-bubble", style }, () => pen.line(ellipseD(p, 1.5 + pen.rand() * 3, 1.5 + pen.rand() * 3), PAPER, 0.7, 0.5));
     }
-    if (kind === 0) eye(pen, [base[0], base[1] - 120]);
-    if (kind === 1) quill(pen, [base[0], base[1] - 120]);
-    if (kind === 2) brush(pen, [base[0], base[1] - 120]);
+    pen.s.group({ className: "jar-specimen", style: `animation-delay:${lag(2)}` }, () => {
+      if (kind === 0) eye(pen, [base[0], base[1] - 120]);
+      if (kind === 1) quill(pen, [base[0], base[1] - 120]);
+      if (kind === 2) brush(pen, [base[0], base[1] - 120]);
+    });
     // glass highlights
     pen.line(polyline([[x0 + 22, top + 40], [x0 + 22, base[1] - 30]]), PAPER, 5, 0.25);
     pen.line(polyline([[x0 + 34, top + 50], [x0 + 34, base[1] - 60]]), PAPER, 1.2, 0.4);

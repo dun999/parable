@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/brand/parable-banner.png" alt="Parable: raised from the recycling bin" width="840"></p>
+
 # Parable: Halloween costumes and knick-knacks from household recycling
 
 > Photograph what's in your recycling bin and get a costume to wear or a knick-knack for the shelf, planned and sized so you can actually build it.
@@ -11,7 +13,7 @@
 Upload photos of cardboard, foil, newspaper, burlap and other household waste, and Parable designs something around what you actually have. The studio makes two kinds of thing from the same scan:
 
 - **A costume** (the default), sized to the wearer's measurements.
-- **A knick-knack**: a small piece for a shelf, desk, windowsill or doorstep, 10 to 40 cm tall. You pick a size (Mini 10 cm, Shelf 20 cm, Showpiece 35 cm, or exact centimetres) and where it's going. The mood is Halloween by default; the "Everyday" wish drops the spooky theme.
+- **A knick-knack**: a small piece for a shelf, desk, windowsill, doorstep or table centrepiece, 10 to 40 cm tall. You pick a size (Mini 10 cm, Shelf 20 cm, Showpiece 35 cm, or exact centimetres) and where it's going. The mood is Halloween by default; the "Everyday" wish drops the spooky theme.
 
 Both kinds go through the same steps:
 
@@ -36,7 +38,9 @@ Parable stitches three different AI models and a hand-written SVG art engine int
 | Image | `black-forest-labs/flux-3-image-klein` | Paints the final render, using the engraved sketch of your piece as the reference |
 | Art engine | in-repo SVG code | Draws the costumes, knick-knacks and customizer previews |
 
-Override any model with `OPENROUTER_VISION_MODEL`, `OPENROUTER_TEXT_MODEL` or `OPENROUTER_IMAGE_MODEL`. All AI output is checked with Zod before use (`src/lib/schemas.ts`), and prompts live in `src/lib/ai/prompts.ts`.
+Override any model with `OPENROUTER_VISION_MODEL`, `OPENROUTER_TEXT_MODEL` or `OPENROUTER_IMAGE_MODEL`. Without an OpenRouter key, the app falls back to Boundless (DeepSeek V4.1 Flash) for text and OpenAI (GPT-4o, DALL·E 3) for vision and images; the routing lives in `src/lib/ai/client.ts`.
+
+All AI output is checked with Zod before use (`src/lib/ai/materialAnalysis.ts`, `src/lib/ai/costumeGeneration.ts`), and prompts live in `src/lib/ai/prompts.ts`.
 
 ### Two kinds, one architecture
 
@@ -84,7 +88,9 @@ NEXTAUTH_SECRET="your-secret"
 OPENROUTER_API_KEY="sk-or-..."
 ```
 
-You can try the studio without signing in. Anonymous visitors get 3 designs, costumes and knick-knacks counted together; signed-in users get unlimited designs. Sign-in uses GitHub, Google or an email magic link through Resend, and each needs its own credentials in `.env.local`.
+You can try the studio without signing in. Anonymous visitors get 3 designs, costumes and knick-knacks counted together; signed-in users get unlimited designs. Sign-in uses GitHub, Google or an email magic link through Resend, and each needs its own credentials in `.env.local`. **Continue as a guest** on the sign-in page needs none: it makes an account with no email, so you can try saved designs, the profile and gallery sharing without handing over an account (5 guest sign-ins per visitor per hour).
+
+Uploaded photos and renders go to Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set. Without it they are kept as inline data URLs, which is fine for local use.
 
 ## Tech stack
 
@@ -94,7 +100,8 @@ You can try the studio without signing in. Anonymous visitors get 3 designs, cos
 | Styling | Tailwind CSS, self-hosted IM Fell English and Geist fonts |
 | Auth | NextAuth.js (GitHub, Google, email magic link) |
 | Database | SQLite + Prisma ORM |
-| AI | OpenRouter (vision, text and image models above) |
+| Storage | Vercel Blob (optional) |
+| AI | OpenRouter (vision, text and image models above), with Boundless and OpenAI as fallbacks |
 | Testing | Vitest + Playwright |
 
 ## Running tests

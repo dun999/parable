@@ -98,6 +98,8 @@ export interface GroupOpts {
   transform?: string;
   filter?: string;
   className?: string;
+  /** Inline CSS, e.g. per-element animation timing for scenes that are inlined and animated. */
+  style?: string;
   data?: Record<string, string>;
 }
 
@@ -146,6 +148,7 @@ export class Sheet {
     if (o.transform) a.push(`transform="${o.transform}"`);
     if (o.filter) a.push(`filter="url(#${o.filter})"`);
     if (o.className) a.push(`class="${o.className}"`);
+    if (o.style) a.push(`style="${escapeText(o.style)}"`);
     if (o.opacity != null && o.opacity < 1) a.push(`opacity="${Math.round(o.opacity * 100) / 100}"`);
     if (o.data) for (const [k, v] of Object.entries(o.data)) a.push(`data-${k}="${escapeText(v)}"`);
     this.body.push(a.length ? `<g ${a.join(" ")}>` : "<g>");

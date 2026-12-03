@@ -6,6 +6,7 @@ import * as costume from "@/lib/costume/catalog";
 import * as knickknack from "@/lib/knickknack/catalog";
 import { NONE, type PartColors, type PartRecipe } from "@/lib/costume/catalog";
 import type { MakeKind } from "./kind";
+import { artUrl } from "@/lib/art/url";
 
 export { NONE };
 
@@ -102,15 +103,15 @@ export const CATALOGS: Record<MakeKind, MakeCatalog> = {
     paletteSlots: costume.SLOTS,
     tintSlots: ["torso", "head", "legs"],
     canvas: { w: 400, h: 760, baseY: 706 },
-    baseArt: "/art/base.svg",
-    presetArt: (id) => `/art/figure/${id}.svg`,
+    baseArt: artUrl("/art/base.svg"),
+    presetArt: (id) => artUrl(`/art/figure/${id}.svg`),
   }),
   knickknack: build("knickknack", knickknack, {
     paletteSlots: knickknack.PALETTE_SLOTS,
     tintSlots: ["body", "top"],
     canvas: { w: 400, h: 400, baseY: 350 },
-    baseArt: "/art/plinth.svg",
-    presetArt: (id) => `/art/knickknack/${id}.svg`,
+    baseArt: artUrl("/art/plinth.svg"),
+    presetArt: (id) => artUrl(`/art/knickknack/${id}.svg`),
   }),
 };
 
@@ -139,9 +140,4 @@ export const ALL_PRESETS: CatalogPreset[] = [...CATALOGS.costume.presets, ...CAT
 /** Which kind a look belongs to, read from its slot names. */
 export function kindOfLook(look: { parts: Record<string, unknown> }): MakeKind {
   return "body" in look.parts ? "knickknack" : "costume";
-}
-
-/** "Moving box · cereal boxes" → "Moving box, cereal boxes" (no dotted triplets in the UI). */
-export function materialList(materials: string): string {
-  return materials.split(" · ").join(", ");
 }

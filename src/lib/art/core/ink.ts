@@ -42,9 +42,3 @@ export function inkOf(color: string): Ink {
 export function slotInk(slot: string, role: "main" | "trim", fallback: string): Ink {
   return inkOf(`var(--${slot}-${role},${fallback})`);
 }
-
-/** Fixed inks for materials that keep their own color. */
-export const PAPER_INK: Ink = inkOf("#d9cfb6");
-export const STEEL_INK: Ink = inkOf("#b8bcc6");
-export const EMBER_INK: Ink = inkOf(EMBER);
-export const BONE_INK: Ink = inkOf("#e8dcc0");

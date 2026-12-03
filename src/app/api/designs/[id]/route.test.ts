@@ -127,7 +127,7 @@ describe("GET /api/designs/[id]", () => {
     const res = await get("d1", "s1");
     expect(res.status).toBe(200);
     const { data } = await res.json();
-    expect(data).toMatchObject({ id: "d1", kind: "costume", name: "The Wandering Alchemist", owned: true, look, measurements: { heightCm: 160 } });
+    expect(data).toMatchObject({ id: "d1", kind: "costume", name: "The Wandering Alchemist", owned: true, isPublic: false, look, measurements: { heightCm: 160 } });
   });
 
   it("rebuilds a look for old designs that never saved one", async () => {
@@ -147,7 +147,10 @@ describe("GET /api/designs/[id]", () => {
     mocks.findUnique.mockResolvedValueOnce(row({ isPublic: true }));
     const pub = await get("d1", "someone-else");
     expect(pub.status).toBe(200);
-    expect((await pub.json()).data.owned).toBe(false);
+    const { data } = await pub.json();
+    expect(data).toMatchObject({ owned: false, isPublic: true });
+    // the cutting list is shared, the wearer's measurements are not
+    expect(data.measurements).toEqual({});
     mocks.findUnique.mockResolvedValueOnce(row());
     expect((await get("d1", "someone-else")).status).toBe(404);
     mocks.findUnique.mockResolvedValueOnce(null);

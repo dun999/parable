@@ -31,7 +31,7 @@ const config: Config = {
       fontFamily: {
         display: ["var(--font-display)", "Georgia", "serif"],
         sans: ["var(--font-geist)", "system-ui", "sans-serif"],
-        mono: ["var(--font-mono)", "GeistMono", "ui-monospace", "monospace"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       // desktop / mobile pairs; the desktop size applies from `lg`
       fontSize: {

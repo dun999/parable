@@ -31,10 +31,6 @@ export function formatDuration(hours: number): string {
   return `${hours} hours`;
 }
 
-export function generateSessionId(): string {
-  return crypto.randomUUID();
-}
-
 export function getSessionId(): string {
   if (typeof window === "undefined") return "";
   const key = "parable_session";

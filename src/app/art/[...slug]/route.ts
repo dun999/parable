@@ -46,13 +46,19 @@ function render(slug: string[]): string | null {
   return null;
 }
 
+// Pages link the art with ?v=<hash of the art code> (lib/art/url.ts), so a new drawing gets
+// a new URL and the long cache never serves an old one. In development the drawings change
+// on every save, so they are never cached there.
+const CACHE_CONTROL =
+  process.env.NODE_ENV === "production" ? "public, max-age=86400, s-maxage=31536000, stale-while-revalidate=604800" : "no-store";
+
 export function GET(_req: Request, { params }: { params: { slug: string[] } }): NextResponse {
   const svg = render(params.slug);
   if (!svg) return new NextResponse("Not found", { status: 404 });
   return new NextResponse(svg, {
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
-      "Cache-Control": "public, max-age=86400, s-maxage=31536000, stale-while-revalidate=604800",
+      "Cache-Control": CACHE_CONTROL,
       // Our SVGs never need scripts; lock them down in case one is opened directly.
       "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; img-src data:",
       "X-Content-Type-Options": "nosniff",

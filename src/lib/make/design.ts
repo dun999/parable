@@ -68,10 +68,6 @@ export function defaultSafetyFor(kind: MakeKind): string[] {
   return kind === "knickknack" ? knickknack.KNICKKNACK_SAFETY : costume.DEFAULT_SAFETY;
 }
 
-export function describeFor(kind: MakeKind, look: AnyLook): string {
-  return kind === "knickknack" ? knickknack.describeKnickknack(look as KnickknackLook) : costume.describeLook(look as CostumeLook);
-}
-
 export function shuffleFor(kind: MakeKind, rand: () => number = Math.random): AnyLook {
   return kind === "knickknack" ? shuffleLookIn(CATALOGS.knickknack, rand) : costume.shuffleLook(rand);
 }

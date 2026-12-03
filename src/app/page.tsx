@@ -4,12 +4,19 @@ import { db } from "@/lib/db";
 import { modelLabel } from "@/lib/ai/client";
 import { Workbench } from "@/components/features/Workbench";
 import { DressingRoomDemo } from "@/components/features/DressingRoomDemo";
+import { LiveJars } from "@/components/features/LiveJars";
 import { PresetShelf } from "@/components/features/PresetShelf";
 import { Button } from "@/components/ui/Button";
 import { Container, Section } from "@/components/ui/Container";
 import { Heading } from "@/components/ui/Heading";
 import { Label } from "@/components/ui/Label";
 import { StepNumber } from "@/components/ui/StepNumber";
+import { TornReveal } from "@/components/ui/TornReveal";
+import { artUrl } from "@/lib/art/url";
+
+// The community counter reads the database. Rebuild the page at most once a minute so the
+// count stays current; without this the build-time numbers are served until the next deploy.
+export const revalidate = 60;
 
 async function getGlobalStats() {
   try {
@@ -45,7 +52,7 @@ export default async function HomePage() {
         <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_70%_60%_at_78%_18%,#1b1a30_0%,#121120_45%,#100e0b_80%)]" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/art/scene/hero-sky.svg"
+          src={artUrl("/art/scene/hero-sky.svg")}
           alt=""
           className="absolute inset-0 -z-10 h-full w-full object-cover object-bottom opacity-90 [mask-image:linear-gradient(180deg,rgba(0,0,0,.08)_0%,rgba(0,0,0,.08)_48%,#000_72%)] lg:[mask-image:linear-gradient(90deg,rgba(0,0,0,.06)_0%,rgba(0,0,0,.06)_42%,#000_62%)]"
           fetchPriority="high"
@@ -92,14 +99,13 @@ export default async function HomePage() {
           </p>
         </div>
         <figure className="mt-12">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/art/scene/jars.svg"
-            alt="Three specimen jars on a shelf: an eye, a pen nib in a coiled tape measure, and a paintbrush."
-            className="aspect-[1200/450] w-full object-cover object-bottom"
-            loading="lazy"
-            decoding="async"
-          />
+          <TornReveal label={<p className="font-display text-[clamp(26px,3.6vw,44px)] italic text-ink/70">Specimens. Handle with care.</p>}>
+            <LiveJars
+              src={artUrl("/art/scene/jars.svg")}
+              alt="Three specimen jars on a shelf: an eye, a pen nib in a coiled tape measure, and a paintbrush."
+              className="aspect-[1200/450] w-full"
+            />
+          </TornReveal>
         </figure>
         <ol className="mt-8 grid gap-10 md:grid-cols-3 md:gap-6">
           {stages().map((s, i) => (

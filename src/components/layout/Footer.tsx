@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Heading } from "@/components/ui/Heading";
 import { Label } from "@/components/ui/Label";
+import { artUrl } from "@/lib/art/url";
 
 const COLUMNS: { heading: string; links: { label: string; href: string; external?: boolean }[] }[] = [
   {
@@ -22,6 +23,7 @@ const COLUMNS: { heading: string; links: { label: string; href: string; external
       { label: "How it works", href: "/#how-it-works" },
       { label: "Dressing room", href: "/#dressing-room" },
       { label: "Why it matters", href: "/#impact" },
+      { label: "Privacy", href: "/privacy" },
     ],
   },
   {
@@ -92,7 +94,7 @@ export function Footer() {
         <div className="relative -mt-4 aspect-[1920/820] min-h-[260px] w-full lg:-mt-24">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/art/scene/footer.svg"
+            src={artUrl("/art/scene/footer.svg")}
             alt="An engraved night scene: a scarecrow over a pumpkin patch, gravestones for single-use plastic and fast fashion, a witch crossing the moon."
             loading="lazy"
             decoding="async"

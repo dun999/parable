@@ -8,6 +8,7 @@ import { KIND_LABEL } from "@/lib/make/kind";
 import { Button } from "@/components/ui/Button";
 import { Label } from "@/components/ui/Label";
 import { cn } from "@/lib/utils";
+import { artUrl } from "@/lib/art/url";
 
 /**
  * Where each miniature was set down on the table: radius (0–1), angle (deg, 0 = front) and
@@ -343,7 +344,7 @@ export function Workbench({ captionClassName }: { captionClassName?: string } = 
             >
               <div ref={discRef} className="absolute left-1/2 top-1/2 h-full w-full will-change-transform" style={{ transform: `translate(-50%, -50%) scaleY(${K})` }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/art/scene/table-top.svg" alt="" className="h-full w-full" draggable={false} decoding="async" fetchPriority="high" />
+                <img src={artUrl("/art/scene/table-top.svg")} alt="" className="h-full w-full" draggable={false} decoding="async" fetchPriority="high" />
               </div>
             </div>
             {/* fixed light over the turning top: moonlight from the back-left, candle warmth from the right */}
@@ -390,7 +391,7 @@ export function Workbench({ captionClassName }: { captionClassName?: string } = 
                   {!reduced.current && (
                     <span className="pointer-events-none absolute bottom-[3%] left-1/2 h-[10%] w-[90%] -translate-x-1/2 animate-dust" style={{ animationDelay: `${300 + i * 170 + 560}ms` }} aria-hidden="true">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/art/scene/dust.svg" alt="" className="h-full w-full" />
+                      <img src={artUrl("/art/scene/dust.svg")} alt="" className="h-full w-full" />
                     </span>
                   )}
                 </button>

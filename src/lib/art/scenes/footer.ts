@@ -4,7 +4,7 @@
  */
 import { ellipseD, linear, polyD, polyline, smoothD } from "../core/engrave";
 import { NIGHT, inkOf, slotInk } from "../core/ink";
-import { type Pt, clamp, lerp, smoothstep } from "../core/math";
+import { type Pt, clamp, smoothstep } from "../core/math";
 import { Pen } from "../core/pen";
 import { Sheet } from "../core/svg";
 import { PART_BY_ID } from "@/lib/costume/catalog";
@@ -29,18 +29,22 @@ export function renderFooterScene(): string {
   witchSilhouette(pen, [1420, 318], 0.9);
   for (const [p, sz, f] of [[[1210, 250], 18, 0.2], [[1250, 226], 12, 0.8], [[1560, 290], 16, 0.5], [[820, 210], 14, 0.4]] as [Pt, number, number][]) bat(pen, p, sz, f);
 
-  // far ridge with the house. The ridge levels off under the house (its walls span
-  // -38k..34k) and eases back over 40px each side, so the house stands on flat ground.
+  // far ridge with the house. The ridge keeps its natural slope; the house stands at the
+  // lowest ground under its walls (they span -38k..34k), so no corner ever hangs in the air
+  // and the uphill side reads as the slope rising behind it.
   const far = inkOf("#58627f");
   const houseX = 1490, houseK = 1.25;
   const farRidge = (x: number) => 540 - Math.sin(x * 0.0032 + 0.6) * 50 - Math.sin(x * 0.009) * 14;
-  const level = farRidge(houseX);
-  const lot: [number, number] = [houseX - 38 * houseK - 6, houseX + 34 * houseK + 6];
-  const flat = (x: number) => smoothstep(lot[0] - 40, lot[0], x) * (1 - smoothstep(lot[1], lot[1] + 40, x));
-  hill(pen, (x) => lerp(farRidge(x), level, flat(x)), 0, FOOTER_W, FOOTER_H, far, (x, y) => clamp(0.3 - (y - 500) / 700 + (Math.abs(x - 1380) < 400 ? 0.12 : 0)), 3.6);
-  // set 2px into the ground so the ridge line never shows under the walls
-  house(pen, [houseX, level + 2], houseK);
-  tree(pen, [1640, 552], 170, inkOf("#4a4a5c"), 0.25, 6);
+  const lot: [number, number] = [houseX - 38 * houseK, houseX + 34 * houseK];
+  let footY = -Infinity;
+  for (let x = lot[0]; x <= lot[1]; x += 2) footY = Math.max(footY, farRidge(x));
+  footY += 3; // a little into the ground, so the base line sits below the ridge line
+  hill(pen, farRidge, 0, FOOTER_W, FOOTER_H, far, (x, y) => clamp(0.3 - (y - 500) / 700 + (Math.abs(x - 1380) < 400 ? 0.12 : 0)), 3.6);
+  // contact shadow under the walls, then the house, then grass over its foot
+  pen.fill(ellipseD([houseX - 2 * houseK, footY + 1], 52 * houseK, 7 * houseK), NIGHT, 0.55);
+  house(pen, [houseX, footY], houseK);
+  grass(pen, [lot[0] - 14, footY - 3, lot[1] + 14, footY + 5], 46, inkOf("#5d6a58"), 9);
+  tree(pen, [1640, farRidge(1640) + 2], 170, inkOf("#4a4a5c"), 0.25, 6);
 
   // middle hill with the big old tree
   const mid = inkOf("#4b5670");

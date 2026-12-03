@@ -32,11 +32,6 @@ export function cylinderOutline(cx: number, top: number, bottom: number, rx: num
   return [...arcPts([cx, bottom], rx, ry, 0, Math.PI, 30), ...arcPts([cx, top], rx, ry, Math.PI, Math.PI * 2, 30)];
 }
 
-/** Mottled cardboard tone: panel light + fibrous noise. */
-export function kraft(pen: Pen, base: (x: number, y: number) => number, mottle = 0.18): (x: number, y: number) => number {
-  return (x, y) => clamp(base(x, y) + pen.noise(x * 0.045, y * 0.045) * mottle + pen.noise(x * 0.3, y * 0.08) * 0.06);
-}
-
 /** A quad field whose lines are tilted by `tilt` (fraction of face height), for a second pass. */
 export function warpQuad(q: [Pt, Pt, Pt, Pt], tilt: number): Field {
   const [tl, tr, br, bl] = q;

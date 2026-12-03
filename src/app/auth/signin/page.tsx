@@ -1,13 +1,16 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Mail } from "lucide-react";
+import { ArrowRight, Mail } from "lucide-react";
 import { z } from "zod";
 import { auth, signIn } from "@/lib/auth";
+import { startGuestSession } from "@/lib/guest";
 import { Mark } from "@/components/layout/Mark";
 import { GitHubMark, GoogleMark } from "@/components/ui/BrandIcons";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Field } from "@/components/ui/Field";
 import { Heading } from "@/components/ui/Heading";
+import { artUrl } from "@/lib/art/url";
 
 export const metadata = { title: "Sign in" };
 
@@ -19,6 +22,7 @@ const ERRORS: Record<string, string> = {
   Verification: "That sign-in link has expired or was already used. Ask for a new one below.",
   AccessDenied: "Sign-in was cancelled or isn't allowed for this account.",
   Configuration: "Sign-in isn't set up on this server yet.",
+  GuestLimit: "Too many guest sign-ins from here. Please try again in an hour.",
   Default: "Something went wrong. Please try again.",
 };
 
@@ -90,7 +94,24 @@ export default async function SignInPage({ searchParams }: { searchParams: { cal
                 <Mail className="h-4 w-4" aria-hidden="true" /> Send magic link
               </Button>
             </form>
-            <p className="text-caption text-ink-muted">No password needed. We&apos;ll email you a link that signs you in.</p>
+            <p className="text-caption text-ink-muted">
+              No password needed. We&apos;ll email you a link that signs you in. See what Parable keeps in the{" "}
+              <Link href="/privacy" className="underline underline-offset-2 hover:text-ink">privacy note</Link>.
+            </p>
+
+            <form
+              action={async () => {
+                "use server";
+                const started = await startGuestSession();
+                redirect(started.ok ? callbackUrl : `/auth/signin?error=GuestLimit&callbackUrl=${encodeURIComponent(callbackUrl)}`);
+              }}
+              className="border-t border-line pt-5"
+            >
+              <Button type="submit" variant="secondary">
+                Just looking? Continue as a guest <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
+              <p className="mt-1 text-caption text-ink-muted">No account needed. Your guest designs stay on this browser for 30 days.</p>
+            </form>
           </div>
         </div>
 
@@ -98,9 +119,9 @@ export default async function SignInPage({ searchParams }: { searchParams: { cal
         <figure className="lg:col-span-6 lg:col-start-7">
           <div className="flex items-end justify-center gap-[8%] border-b border-line px-[6%] pt-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/art/figure/witch.svg" alt="" className="h-[300px] w-auto lg:h-[440px]" decoding="async" />
+            <img src={artUrl("/art/figure/witch.svg")} alt="" className="h-[300px] w-auto lg:h-[440px]" decoding="async" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/art/knickknack/lantern.svg" alt="" className="h-[158px] w-auto lg:h-[232px]" decoding="async" />
+            <img src={artUrl("/art/knickknack/lantern.svg")} alt="" className="h-[158px] w-auto lg:h-[232px]" decoding="async" />
           </div>
           <figcaption className="mt-3 text-caption text-ink-muted">Fig. 1. The Newsprint Witch and the Tin Lantern, two of ours.</figcaption>
         </figure>

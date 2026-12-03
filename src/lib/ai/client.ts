@@ -109,8 +109,3 @@ export function chatFor(job: "vision" | "text"): { client: OpenAI; model: string
   const client = m.provider === "openrouter" ? getOpenRouterClient() : m.provider === "boundless" ? getBoundlessClient() : getOpenAIClient();
   return { client, model: m.model, provider: m.provider };
 }
-
-/** @deprecated use chatFor("text"). Kept for older imports. */
-export function getGenerationModel(): string {
-  return modelFor("text")?.model ?? "gpt-4o";
-}

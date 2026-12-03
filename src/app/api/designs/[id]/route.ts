@@ -83,10 +83,13 @@ export interface SavedDesign {
   difficultyLevel: string;
   renderImageUrl: string | null;
   look: AnyLook;
+  /** Empty for anyone but the owner: a shared design shows its cutting list, not the wearer's measurements. */
   measurements: MeasurementsInput;
   size: KnickknackSize;
   /** The caller may keep editing (autosave). Public designs open read-only for everyone else. */
   owned: boolean;
+  /** Shared in the public gallery. */
+  isPublic: boolean;
 }
 
 const list = <T,>(v: unknown, keep: (x: unknown) => boolean): T[] => (Array.isArray(v) ? (v.filter(keep) as T[]) : []);
@@ -111,7 +114,8 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
     // Designs made before the studio have no saved look: rebuild one from the parts list.
     const look = savedLook(kind, d.customizationJson, components, d.costumeName, materials);
     const size = KnickknackSizeSchema.safeParse(parseJson(d.sizeJson)).data ?? DEFAULT_SIZE;
-    const m = d.measurements;
+    // Body measurements are personal: only the owner gets them back.
+    const m = owns ? d.measurements : null;
     const measurements: MeasurementsInput = m
       ? Object.fromEntries(
           (["heightCm", "chestCm", "waistCm", "hipsCm", "inseamCm", "armLengthCm", "headCircumferenceCm"] as const)
@@ -137,6 +141,7 @@ export async function GET(req: NextRequest, { params }: { params: { id: string }
         measurements,
         size,
         owned: owns,
+        isPublic: d.isPublic,
       },
     });
   } catch (err) {

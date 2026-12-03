@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { type AnyLook, NONE, anyPart, catalogFor } from "@/lib/make/catalog";
 import type { MakeKind } from "@/lib/make/kind";
 import { cn } from "@/lib/utils";
+import { artUrl } from "@/lib/art/url";
 
 const cache = new Map<string, Promise<string>>();
 
@@ -12,7 +13,7 @@ const cache = new Map<string, Promise<string>>();
 function loadPart(id: string): Promise<string> {
   let p = cache.get(id);
   if (!p) {
-    p = fetch(`/art/part/${encodeURIComponent(id)}.svg`)
+    p = fetch(artUrl(`/art/part/${encodeURIComponent(id)}.svg`))
       .then((r) => (r.ok ? r.text() : ""))
       .then((t) => (t.startsWith("<svg") ? t.replace(/<title>[\s\S]*?<\/title>/, "") : ""))
       .catch(() => "");

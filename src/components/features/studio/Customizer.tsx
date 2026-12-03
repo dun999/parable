@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/Label";
 import { Swatch } from "@/components/ui/Swatch";
 import { FigurePreview, preloadParts } from "../FigurePreview";
 import { cn } from "@/lib/utils";
+import { artUrl } from "@/lib/art/url";
 
 /** Region of each kind's canvas to show in a slot's thumbnails: x, y, w, h. */
 const CROP: Record<string, [number, number, number, number]> = {
@@ -38,7 +39,7 @@ function PartThumb({ id, slot, canvas }: { id: string; slot: string; canvas: { w
     <span className="relative block aspect-square w-full overflow-hidden">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={`/art/part/${id}.svg`}
+        src={artUrl(`/art/part/${id}.svg`)}
         alt=""
         loading="lazy"
         decoding="async"

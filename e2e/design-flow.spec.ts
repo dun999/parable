@@ -141,6 +141,49 @@ test.describe("Studio", () => {
     expect(calls.generate).toBe(0);
   });
 
+  test("a signed-in maker shares a design in the gallery and takes it out again", async ({ page }) => {
+    // next-auth's client reads the session from here: answer as a signed-in user
+    await page.route("**/api/auth/session", (route) =>
+      route.fulfill({ json: { user: { id: "u-e2e", name: "Test Maker", email: "maker@example.test" }, expires: "2099-01-01T00:00:00.000Z" } })
+    );
+    await mockAi(page);
+    const shares: boolean[] = [];
+    // registered after mockAi, so it wins over the catch-all designs route
+    await page.route("**/api/designs/*/share", async (route) => {
+      const { isPublic } = route.request().postDataJSON() as { isPublic: boolean };
+      shares.push(isPublic);
+      await route.fulfill({ json: { data: { id: "design-e2e", isPublic } } });
+    });
+    await page.goto("/design");
+    const add = page.getByLabel(/add a material by name/i);
+    await add.fill("Moving box");
+    await add.press("Enter");
+    await page.getByRole("button", { name: /design my costume/i }).click();
+    await expect(page.getByRole("heading", { level: 2, name: DESIGN.costumeName })).toBeVisible();
+
+    await page.getByRole("button", { name: "Share in the gallery" }).click();
+    await expect(page.getByRole("link", { name: "See it in the gallery" })).toBeVisible();
+    await page.getByRole("button", { name: "Take it out of the gallery" }).click();
+    await expect(page.getByRole("button", { name: "Share in the gallery" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "See it in the gallery" })).toBeHidden();
+    expect(shares).toEqual([true, false]);
+  });
+
+  test("signed out, a saved design offers sign-in to share it and comes back to it", async ({ page }) => {
+    await mockAi(page);
+    await page.goto("/design");
+    const add = page.getByLabel(/add a material by name/i);
+    await add.fill("Moving box");
+    await add.press("Enter");
+    await page.getByRole("button", { name: /design my costume/i }).click();
+    await expect(page.getByRole("heading", { level: 2, name: DESIGN.costumeName })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Sign in to share it" })).toHaveAttribute(
+      "href",
+      `/auth/signin?callbackUrl=${encodeURIComponent("/design?design=design-e2e")}`
+    );
+    await expect(page.getByRole("button", { name: "Share in the gallery" })).toHaveCount(0);
+  });
+
   test("a failed design shows a retry and keeps everything entered", async ({ page }) => {
     await page.route("**/api/generate", (route) =>
       route.fulfill({ status: 500, json: { error: { code: "GENERATION_FAILED", message: "Costume generation failed. Please try again." } } })

@@ -32,20 +32,11 @@ export function smoothstep(e0: number, e1: number, x: number): number {
   const t = clamp((x - e0) / (e1 - e0));
   return t * t * (3 - 2 * t);
 }
-export const between = (r: Rand, a: number, b: number): number => a + (b - a) * r();
-export function pick<T>(r: Rand, xs: readonly T[]): T {
-  return xs[Math.floor(r() * xs.length) % xs.length] as T;
-}
-/** Approximate standard normal. */
-export function gauss(r: Rand): number {
-  return (r() + r() + r() + r() - 2) * 0.866;
-}
 
 export const lerpPt = (a: Pt, b: Pt, t: number): Pt => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
 export const add = (a: Pt, b: Pt): Pt => [a[0] + b[0], a[1] + b[1]];
 export const sub = (a: Pt, b: Pt): Pt => [a[0] - b[0], a[1] - b[1]];
 export const scale = (a: Pt, k: number): Pt => [a[0] * k, a[1] * k];
-export const len = (a: Pt): number => Math.hypot(a[0], a[1]);
 export const dist = (a: Pt, b: Pt): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export function norm(a: Pt): Pt {
   const l = Math.hypot(a[0], a[1]) || 1;
@@ -58,61 +49,6 @@ export const rad = (deg: number): number => (deg * Math.PI) / 180;
 export function qbez(a: Pt, c: Pt, b: Pt, t: number): Pt {
   const m = 1 - t;
   return [m * m * a[0] + 2 * m * t * c[0] + t * t * b[0], m * m * a[1] + 2 * m * t * c[1] + t * t * b[1]];
-}
-/** Cubic bezier point. */
-export function cbez(a: Pt, c1: Pt, c2: Pt, b: Pt, t: number): Pt {
-  const m = 1 - t;
-  const w0 = m * m * m;
-  const w1 = 3 * m * m * t;
-  const w2 = 3 * m * t * t;
-  const w3 = t * t * t;
-  return [
-    w0 * a[0] + w1 * c1[0] + w2 * c2[0] + w3 * b[0],
-    w0 * a[1] + w1 * c1[1] + w2 * c2[1] + w3 * b[1],
-  ];
-}
-
-/** Sample a polyline at parameter t ∈ [0,1] by arc length. */
-export function along(pts: Pt[], t: number): Pt {
-  if (pts.length === 1) return pts[0] as Pt;
-  let total = 0;
-  const seg: number[] = [];
-  for (let i = 1; i < pts.length; i++) {
-    const d = dist(pts[i - 1] as Pt, pts[i] as Pt);
-    seg.push(d);
-    total += d;
-  }
-  let target = clamp(t) * total;
-  for (let i = 0; i < seg.length; i++) {
-    const d = seg[i] as number;
-    if (target <= d || i === seg.length - 1) {
-      return lerpPt(pts[i] as Pt, pts[i + 1] as Pt, d === 0 ? 0 : clamp(target / d));
-    }
-    target -= d;
-  }
-  return pts[pts.length - 1] as Pt;
-}
-
-export function bboxOf(pts: Pt[]): Box {
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const [x, y] of pts) {
-    if (x < x0) x0 = x;
-    if (y < y0) y0 = y;
-    if (x > x1) x1 = x;
-    if (y > y1) y1 = y;
-  }
-  return [x0, y0, x1, y1];
-}
-
-/** Even-odd point-in-polygon test. */
-export function inside(pt: Pt, poly: Pt[]): boolean {
-  let c = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i] as Pt;
-    const [xj, yj] = poly[j] as Pt;
-    if (yi > pt[1] !== yj > pt[1] && pt[0] < ((xj - xi) * (pt[1] - yi)) / (yj - yi) + xi) c = !c;
-  }
-  return c;
 }
 
 /** Light direction used by every drawing: upper-left key light, toward the viewer. */

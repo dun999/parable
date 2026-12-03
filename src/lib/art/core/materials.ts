@@ -333,39 +333,6 @@ export function plaidLayers(box: Box, light: Tone, main: Ink, trim: Ink, period 
   ];
 }
 
-/** Wood grain along a direction, with noise warping and darker latewood bands. */
-export function woodLayer(pen: Pen, box: Box, angle: number, light: Tone, o: { spacing?: number; warpAmp?: number; color?: string } = {}): Layer {
-  const f = linear(box, angle);
-  const amp = o.warpAmp ?? 6;
-  const a = rad(angle);
-  const n: Pt = [-Math.sin(a), Math.cos(a)];
-  return {
-    field: {
-      ...f,
-      map: (u, v) => {
-        const p = f.map(u, v);
-        const off = pen.noise(p[0] * 0.012, p[1] * 0.012) * amp + pen.noise(p[0] * 0.05, p[1] * 0.05) * amp * 0.25;
-        return [p[0] + n[0] * off, p[1] + n[1] * off];
-      },
-    },
-    spacing: o.spacing ?? 3.2,
-    width: 1.9,
-    min: 0.25,
-    breaks: 0.25,
-    color: o.color,
-    tone: (x, y, u, v) => {
-      const grain = 0.55 + 0.45 * Math.sin(pen.noise(x * 0.02, y * 0.02) * 9 + v * 40);
-      return light(x, y, u, v) * (0.45 + grain * 0.55);
-    },
-  };
-}
-
-/** Soft cast shadow made of horizontal strokes (keeps the engraved look). */
-export function castShadow(pen: Pen, c: Pt, rx: number, ry: number, strength = 0.7): void {
-  pen.fill(ellipseD(c, rx, ry), NIGHT, strength * 0.75);
-  pen.fill(ellipseD(c, rx * 0.7, ry * 0.65), NIGHT, strength * 0.6);
-}
-
 /** Lit-from-upper-left tone for a flat panel spanning a box (soft gradient). */
 export function panelTone(box: Box, k = 1, bias = 0): (x: number, y: number) => number {
   const [x0, y0, x1, y1] = box;

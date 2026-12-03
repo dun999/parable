@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Heading } from "@/components/ui/Heading";
+import { artUrl } from "@/lib/art/url";
 
 export const metadata = { title: "Page not found" };
 
@@ -25,7 +26,7 @@ export default function NotFound() {
         </div>
         <div className="flex justify-center border-b border-line lg:col-span-5 lg:col-start-8">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/art/knickknack/pumpkin.svg" alt="" className="h-56 w-auto lg:h-72" decoding="async" />
+          <img src={artUrl("/art/knickknack/pumpkin.svg")} alt="" className="h-56 w-auto lg:h-72" decoding="async" />
         </div>
       </Container>
     </div>

@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { ArrowRight, Brush, Printer, RotateCcw } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { ArrowRight, Brush, EyeOff, Printer, RotateCcw, Share2 } from "lucide-react";
 import { DEFAULT_SIZE, type KnickknackSize } from "@/lib/knickknack/catalog";
 import { type AnyLook, type CatalogPreset, catalogFor, findPreset } from "@/lib/make/catalog";
 import { binColors } from "@/lib/make/colors";
@@ -41,6 +42,8 @@ interface Draft {
   concept: string;
   ai: AiDesign | null;
   designId: string | null;
+  /** Shared in the public gallery. Only a design the user owns can be. */
+  inGallery: boolean;
   /** What "reset" goes back to: the AI's pick or the preset. */
   original: AnyLook;
 }
@@ -149,6 +152,10 @@ export function Studio() {
   const [render, setRender] = useState<RenderState>(NO_RENDER);
   const [save, setSave] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const [sheetError, setSheetError] = useState<string | null>(null);
+  /** The design whose gallery status is changing, and the last error, kept per design. */
+  const [sharing, setSharing] = useState<string | null>(null);
+  const [shareError, setShareError] = useState<{ id: string; message: string } | null>(null);
+  const { status: authStatus } = useSession();
   const { look, set: setLook, replace, undo, redo, canUndo, canRedo } = useLookHistory(defaultLookFor(kind));
   const lastSaved = useRef<AnyLook | null>(null);
   const resultRef = useRef<HTMLElement>(null);
@@ -251,7 +258,7 @@ export function Studio() {
     }
     const d = res.data.design;
     const original = cloneLook(d.look);
-    setDraft({ kind, source: "ai", name: d.costumeName, concept: d.concept, ai: d, designId: res.data.designId, original });
+    setDraft({ kind, source: "ai", name: d.costumeName, concept: d.concept, ai: d, designId: res.data.designId, inGallery: false, original });
     replace(original);
     lastSaved.current = original;
     setSave("saved");
@@ -263,7 +270,7 @@ export function Studio() {
   const remix = useCallback(
     (p: CatalogPreset) => {
       const original = cloneLook(p.look);
-      setDraft({ kind: p.kind, source: "remix", name: p.name, concept: p.tagline, ai: null, designId: null, original });
+      setDraft({ kind: p.kind, source: "remix", name: p.name, concept: p.tagline, ai: null, designId: null, inGallery: false, original });
       replace(original);
       lastSaved.current = null;
       setSave("idle");
@@ -293,7 +300,7 @@ export function Studio() {
       const res = await api<{
         id: string; kind: MakeKind; name: string; concept: string; components: AiDesign["components"]; assemblySteps: AiDesign["assemblySteps"];
         safetyNotes: string[]; wasteDivertedKg: number; estimatedTimeHours: number; difficultyLevel: AiDesign["difficultyLevel"];
-        renderImageUrl: string | null; look: AnyLook; measurements: MeasurementsInput; size: KnickknackSize; owned: boolean;
+        renderImageUrl: string | null; look: AnyLook; measurements: MeasurementsInput; size: KnickknackSize; owned: boolean; isPublic: boolean;
       }>(`/api/designs/${encodeURIComponent(designParam)}?sessionId=${encodeURIComponent(sid())}`, { method: "GET" });
       if (!alive) return;
       if (!res.data) {
@@ -310,7 +317,7 @@ export function Studio() {
         costumeName: d.name, concept: d.concept, components: d.components, assemblySteps: d.assemblySteps.map((s) => ({ ...s, tips: s.tips ?? [] })),
         safetyNotes: d.safetyNotes, wasteDivertedKg: d.wasteDivertedKg, estimatedTimeHours: d.estimatedTimeHours, difficultyLevel: d.difficultyLevel, renderPrompt: "", look: original,
       };
-      setDraft({ kind: d.kind, source: "ai", shared: !d.owned, name: d.name, concept: d.concept, ai, designId: d.owned ? d.id : null, original });
+      setDraft({ kind: d.kind, source: "ai", shared: !d.owned, name: d.name, concept: d.concept, ai, designId: d.owned ? d.id : null, inGallery: d.isPublic, original });
       replace(original);
       lastSaved.current = original;
       setSave(d.owned ? "saved" : "idle");
@@ -420,6 +427,27 @@ export function Studio() {
       a.download = "parable-pattern.html";
       a.click();
     }
+  };
+
+  // ── gallery ─────────────────────────────────────────────────────────────
+  const setInGallery = async (inGallery: boolean) => {
+    const id = designId;
+    if (!id || sharing) return;
+    setSharing(id);
+    setShareError(null);
+    const res = await api<{ id: string; isPublic: boolean }>(`/api/designs/${encodeURIComponent(id)}/share`, {
+      method: "PUT",
+      headers: JSON_HEADERS,
+      body: JSON.stringify({ isPublic: inGallery, sessionId: sid() }),
+    });
+    setSharing(null);
+    if (!res.data) {
+      setShareError({ id, message: res.error?.message ?? "Couldn't update the gallery. Please try again." });
+      return;
+    }
+    const isPublic = res.data.isPublic === true;
+    // the reply belongs to design `id`, which may no longer be the one on the page
+    setDraft((d) => (d?.designId === id ? { ...d, inGallery: isPublic } : d));
   };
 
   const startOver = () => {
@@ -585,10 +613,36 @@ export function Studio() {
                   <Button variant="outline" onClick={() => void printSheet()}>
                     <Printer className="h-4 w-4" aria-hidden="true" /> Print the cutting sheet
                   </Button>
+                  {/* sharing needs an account, so every public design has someone who can take it down */}
+                  {draft.designId && authStatus === "authenticated" && (
+                    <>
+                      <Button variant="outline" onClick={() => void setInGallery(!draft.inGallery)} disabled={sharing === draft.designId}>
+                        {draft.inGallery ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Share2 className="h-4 w-4" aria-hidden="true" />}
+                        {sharing === draft.designId
+                          ? draft.inGallery ? "Taking it out…" : "Sharing…"
+                          : draft.inGallery ? "Take it out of the gallery" : "Share in the gallery"}
+                      </Button>
+                      {draft.inGallery && (
+                        <Link href="/gallery" className="link-underline text-small text-ink-body hover:text-ink">
+                          See it in the gallery
+                        </Link>
+                      )}
+                    </>
+                  )}
+                  {draft.designId && authStatus === "unauthenticated" && (
+                    <Button asChild variant="outline">
+                      <Link href={`/auth/signin?callbackUrl=${encodeURIComponent(`/design?design=${draft.designId}`)}`}>
+                        <Share2 className="h-4 w-4" aria-hidden="true" /> Sign in to share it
+                      </Link>
+                    </Button>
+                  )}
                   <Button variant="secondary" onClick={startOver}>
                     <RotateCcw className="h-4 w-4" aria-hidden="true" /> Start a new {label.one}
                   </Button>
                   {sheetError && <p className="w-full text-small text-danger" role="alert">{sheetError}</p>}
+                  {shareError && shareError.id === draft.designId && (
+                    <p className="w-full text-small text-danger" role="alert">{shareError.message}</p>
+                  )}
                 </div>
               </>
             )}

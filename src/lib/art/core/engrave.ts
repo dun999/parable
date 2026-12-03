@@ -80,11 +80,6 @@ export function quadV(tl: Pt, tr: Pt, br: Pt, bl: Pt): Field {
   };
 }
 
-/** Lines that follow two guide curves, stacked from curve A (v=0) to curve B (v=1). */
-export function between(a: (u: number) => Pt, b: (u: number) => Pt, lenU: number, lenV: number): Field {
-  return { map: (u, v) => lerpPt(a(u), b(u), v), lenU, lenV };
-}
-
 /** Lines running from curve A to curve B (u), stacked along the curves (v). Good for drapery. */
 export function spanning(a: (t: number) => Pt, b: (t: number) => Pt, lenU: number, lenV: number): Field {
   return { map: (u, v) => lerpPt(a(v), b(v), u), lenU, lenV };
@@ -153,11 +148,6 @@ export function tubeLong(a: Pt, b: Pt, r0: number, r1: number): Field {
     lenU: dist(a, b),
     lenV: Math.PI * Math.max(r0, r1) * 0.75,
   };
-}
-
-/** Warp any field with a displacement function (folds, wobble, bulges). */
-export function warp(f: Field, fn: (p: Pt, u: number, v: number) => Pt): Field {
-  return { ...f, map: (u, v) => fn(f.map(u, v), u, v) };
 }
 
 // ─── Ribbons ─────────────────────────────────────────────────────────────────
@@ -378,15 +368,6 @@ export function smoothD(pts: Pt[], closed = true, tension = 0.5): string {
   return closed ? d + "z" : d;
 }
 
-export function ellipsePts(c: Pt, rx: number, ry: number, n = 48, a0 = 0): Pt[] {
-  const out: Pt[] = [];
-  for (let i = 0; i < n; i++) {
-    const a = a0 + (i / n) * Math.PI * 2;
-    out.push([c[0] + Math.cos(a) * rx, c[1] + Math.sin(a) * ry]);
-  }
-  return out;
-}
-
 export function ellipseD(c: Pt, rx: number, ry: number): string {
   const r = (v: number) => Math.round(v * 10) / 10;
   return `M${r(c[0] - rx)} ${r(c[1])}a${r(rx)} ${r(ry)} 0 1 0 ${r(rx * 2)} 0a${r(rx)} ${r(ry)} 0 1 0 ${r(-rx * 2)} 0z`;
@@ -409,12 +390,5 @@ export function roughen(pts: Pt[], amp: number, rand: Rand, seg = 9, closed = tr
     }
   }
   if (!closed) out.push(pts[n - 1] as Pt);
-  return out;
-}
-
-/** Sample a cubic or quadratic curve into points. */
-export function sampleQ(a: Pt, c: Pt, b: Pt, n = 12): Pt[] {
-  const out: Pt[] = [];
-  for (let i = 0; i <= n; i++) out.push(qbez(a, c, b, i / n));
   return out;
 }

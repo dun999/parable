@@ -14,6 +14,7 @@ import { Container } from "@/components/ui/Container";
 import { Heading } from "@/components/ui/Heading";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn, formatWaste } from "@/lib/utils";
+import { artUrl } from "@/lib/art/url";
 
 export const metadata = { title: "Your designs" };
 
@@ -44,7 +45,7 @@ function SignedOut() {
         <figure className="lg:col-span-7">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src="/art/scene/bin.svg"
+            src={artUrl("/art/scene/bin.svg")}
             alt="An engraved moving box spilling over with recycling: newspaper, a flannel shirt, a soda bottle, a coffee sack and an egg carton."
             className="aspect-[12/7] w-full object-contain"
             decoding="async"

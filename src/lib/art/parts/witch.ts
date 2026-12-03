@@ -82,7 +82,7 @@ export function witchHat(c: PartCtx): void {
   const light = (_x: number, _y: number, u: number) => cylinderTone(1 - u, 0, 0.12);
   const coneClip = pen.engrave(coneD, main, [
     newsprintLayer(pen, cone.across, { cols: 3, spacing: 2.6, color: `color-mix(in oklab,${main.color} 22%,${NIGHT})`, light: (x, y, u) => 1 - light(x, y, u) * 0.4, seed: 7 }),
-    { field: cone.along, tone: (x, y, u, v) => clamp(light(x, y, v) * 0.9 - 0.12), width: 1.6, spacing: 3.6, color: main.line, opacity: 0.6 },
+    { field: cone.along, tone: (x, y, _u, v) => clamp(light(x, y, v) * 0.9 - 0.12), width: 1.6, spacing: 3.6, color: main.line, opacity: 0.6 },
   ], { fill: main.mid, outline: 1.1 });
   pen.inClip(coneClip, () => {
     // shading on the far side so the cone turns

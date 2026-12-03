@@ -48,21 +48,6 @@ export function createNoise(seed: number): Noise2 {
   };
 }
 
-/** Fractal sum of noise octaves. */
-export function fbm(n: Noise2, x: number, y: number, octaves = 3): number {
-  let sum = 0;
-  let amp = 0.5;
-  let f = 1;
-  let norm = 0;
-  for (let i = 0; i < octaves; i++) {
-    sum += amp * n(x * f, y * f);
-    norm += amp;
-    amp *= 0.5;
-    f *= 2.03;
-  }
-  return sum / norm;
-}
-
 /**
  * Cellular noise for crumpled foil and stone. Returns the random value of the nearest
  * feature point and the edge factor (0 at cell borders, 1 at centers).
