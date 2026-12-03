@@ -21,7 +21,7 @@ Both kinds go through the same steps:
 
 - **Material scan**: a vision model identifies each material, its colour and its condition
 - **Design**: components with cutting dimensions, assembly steps and safety notes
-- **Customizer**: swap parts between the presets and recolour every part. Costumes mix the Boxbot 3000, Foil Knight, Newsprint Witch and Burlap Scarecrow; knick-knacks mix the Box Manor, Tin Lantern, Newsprint Pumpkin and Potion Bottle (body, top, decor and an optional light)
+- **Customizer**: swap parts between the presets and recolour every part. Costumes mix the Boxbot 3000, Foil Knight, Newsprint Witch and Burlap Scarecrow; knick-knacks mix the Box Manor, Tin Lantern, Newsprint Pumpkin and Potion Bottle (body and top, plus an optional decor and light)
 - **Final render**: one AI painting of your piece, worn by a person or standing on a shelf at dusk
 - **Printable cutting sheet** with each piece's dimensions, and a **waste-diverted estimate** in kg
 
@@ -92,7 +92,7 @@ OPENROUTER_API_KEY="sk-or-..."
 
 You can try the studio without signing in. Anonymous visitors get 3 designs, costumes and knick-knacks counted together; signed-in users get unlimited designs. Sign-in uses GitHub, Google or an email magic link through Resend, and each needs its own credentials in `.env.local`. **Continue as a guest** on the sign-in page needs none: it makes an account with no email, so you can try saved designs, the profile and gallery sharing without handing over an account (5 guest sign-ins per visitor per hour).
 
-Uploaded photos and renders go to Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set. Without it they are kept as inline data URLs, which is fine for local use.
+Uploaded photos and renders go to Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set. Without it, renders are stored inline as data URLs and photos are not kept after the scan, which is fine for local use.
 
 ## Tech stack
 
@@ -100,7 +100,7 @@ Uploaded photos and renders go to Vercel Blob when `BLOB_READ_WRITE_TOKEN` is se
 |---|---|
 | Framework | Next.js 14 (App Router, TypeScript) |
 | Styling | Tailwind CSS, self-hosted IM Fell English and Geist fonts |
-| Auth | NextAuth.js (GitHub, Google, email magic link) |
+| Auth | NextAuth.js (GitHub, Google, email magic link) and guest sign-in |
 | Database | SQLite + Prisma ORM |
 | Storage | Vercel Blob (optional) |
 | AI | OpenRouter (vision, text and image models above), with Boundless and OpenAI as fallbacks |

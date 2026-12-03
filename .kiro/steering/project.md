@@ -6,7 +6,7 @@ Parable (useparable.xyz) is an AI-powered sustainable custom Halloween costume d
 ## Stack
 - **Framework**: Next.js 14 (App Router, TypeScript)
 - **Styling**: Tailwind CSS + custom design system (dark Halloween-meets-eco aesthetic)
-- **Auth**: NextAuth.js (GitHub + Google OAuth, plus email magic link)
+- **Auth**: NextAuth.js (GitHub + Google OAuth, plus email magic link), and guest sign-in: an account with no email and a database session (`src/lib/guest.ts`)
 - **Database**: SQLite via Prisma ORM (local file `prisma/prisma/dev.db`)
 - **Storage**: Vercel Blob, optional. Without `BLOB_READ_WRITE_TOKEN`, uploaded photos and renders are inline data URLs, and the photos are not kept after the scan
 - **AI**: OpenRouter is primary, with one key (`OPENROUTER_API_KEY`) for all three jobs. Routing and defaults live in `src/lib/ai/client.ts`

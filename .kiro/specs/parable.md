@@ -16,6 +16,7 @@ Parable transforms recycled household materials into personalized Halloween cost
 ### Authentication
 - As a visitor, I can browse the public gallery without signing in
 - As a user, I can sign up with GitHub, Google, or email magic link
+- As a visitor, I can continue as a guest: an account with no email, kept on this browser by its session cookie for 30 days, so I can try saved designs, the profile and gallery sharing. Guest sign-ins are limited to 5 per visitor per hour
 - As a user, my saved designs persist across sessions
 - As a user, I can see my design history and generation count
 
@@ -31,7 +32,7 @@ Parable transforms recycled household materials into personalized Halloween cost
 ### Body Measurements
 - As a user, I can enter my body measurements (height, chest, waist, hips, inseam, arm length, head circumference)
 - A size guide with illustrated diagrams explains how to measure
-- Measurements auto-save to my profile once I'm signed in
+- Measurements auto-save to my profile once I'm signed in (not built yet: they are saved with each design)
 - I can enter measurements for multiple family members
 
 ### Costume Generation
@@ -61,11 +62,11 @@ Parable transforms recycled household materials into personalized Halloween cost
 - A community counter shows total Parable waste diverted globally
 
 ### Gallery
-- Public gallery shows top-rated community designs (anonymized)
+- Public gallery shows the 24 newest shared designs, without the maker's name
 - As a signed-in user, I can share one of my designs in the gallery from the studio, and take it out again. Signed out, the studio offers sign-in first and brings me back to the design
 - Sharing a design I made before signing in attaches it to my account, so it shows in my profile and counts toward my total
 - Anyone can open a shared design read-only. It shows the cutting list but never my body measurements
-- Designs can be saved/forked by other users
+- Anyone can remix a shared design in the studio (swap parts, repaint, paint it, print its cutting sheet); only the owner's changes are saved
 - Gallery filtered by difficulty, material type, style
 
 ### Knick-knacks
@@ -88,7 +89,7 @@ Parable transforms recycled household materials into personalized Halloween cost
 - Material analysis: < 10 seconds P90
 - Costume generation: < 30 seconds P90
 - Page load: < 3 seconds on 4G
-- Images optimized via Next.js Image with lazy loading
+- Images below the fold lazy-load; the engraved art is static SVG with long cache headers, versioned by a hash of the art code, and renders are stored as compressed WebP
 
 ### Security
 - File upload validation: type (jpeg/png/webp), size (max 10MB per image)
@@ -106,7 +107,7 @@ Parable transforms recycled household materials into personalized Halloween cost
 ### Storage
 - Uploaded images and renders stored in Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set; without it they stay inline as data URLs, and uploaded photos are not kept after the scan
 - Generated renders stored and URL-linked in DB
-- Designs expire after 90 days for anonymous users, never for authenticated users
+- Designs from anonymous sessions should expire after 90 days, and never for signed-in users (not built yet: nothing expires)
 
 ---
 
@@ -114,7 +115,7 @@ Parable transforms recycled household materials into personalized Halloween cost
 SQLite via Prisma (`prisma/schema.prisma`). Lists and objects are stored as JSON strings, because SQLite has no JSON column type. NextAuth's own tables (`Account`, `Session`, `VerificationToken`) are left out here.
 
 ### User
-- id, name, email, emailVerified, image (the sign-in provider is on `Account`)
+- id, name, email, emailVerified, image (the sign-in provider is on `Account`; a guest has no email and no `Account`, only a `Session`)
 - totalWasteDivertedKg, generationsUsed
 - createdAt, updatedAt
 
@@ -153,8 +154,10 @@ SQLite via Prisma (`prisma/schema.prisma`). Lists and objects are stored as JSON
 | `/design` | The studio, one page for both kinds. `?make=knickknack` opens knick-knack mode, `?remix=<preset>` starts from a preset, `?design=<id>` opens a saved design |
 | `/gallery` | Public community gallery, filterable by kind |
 | `/profile` | User profile, saved designs, impact stats |
-| `/auth/signin` | Sign-in: GitHub, Google or email magic link |
+| `/auth/signin` | Sign-in: GitHub, Google, email magic link, or continue as a guest |
+| `/privacy` | What Parable keeps, and who else handles it |
 | `/art/...` | Engraved SVGs generated at build time: figures, knick-knacks, parts, scenes |
+| `/api/auth/[...nextauth]` | NextAuth's sign-in, callback, CSRF and session endpoints |
 | `/api/upload` | POST: upload material images |
 | `/api/analyze` | POST: run material analysis |
 | `/api/generate` | POST: generate a costume or knick-knack design |

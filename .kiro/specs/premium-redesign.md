@@ -19,7 +19,7 @@ Status: done · Owner: Kiro · Date: 2026-12-03
 | Theme | Dark (`#100e0b`), steering palette kept. |
 | Hero | 8 miniatures (4 costumes, 4 knick-knacks) on a round tree-slice table; drag to turn 360°; they drop in on load. |
 | Costumes | Boxbot (cardboard), Foil Knight (foil), Newsprint Witch (newspaper), Burlap Scarecrow (burlap + flannel). |
-| Customizer | Layered vector preview (instant) + one "Render" button that calls FLUX.3 Klein. |
+| Customizer | Layered vector preview (instant) + one "Paint it" button that calls FLUX.3 Klein. |
 | Flow | Single page: drop photos → materials appear → measurements → design appears → customize. |
 
 ## Art pipeline
@@ -37,9 +37,9 @@ Status: done · Owner: Kiro · Date: 2026-12-03
 - `src/lib/costume/catalog.ts` (shared, no drawing code): slots, part ids, names, materials,
   default colors, build recipes, preset looks.
 - `CostumeLook` = `{ parts: Record<Slot, PartId | "none">, colors: Record<Slot, {main, trim}> }`.
-- The generation prompt asks the model to pick a `look` from the catalog. The response is
-  validated with Zod; if it is missing or invalid, `inferLook()` maps components/materials
-  to parts by keyword.
+- The generation prompt asks the model to pick a `look` from the catalog. Each slot of it is
+  checked on its own; a missing or invalid slot falls back to `inferLook()`, which maps
+  components and materials to parts by keyword.
 - `CostumeDesign.customizationJson` (new, nullable) stores the user's look.
 
 ## API changes
@@ -48,7 +48,7 @@ Status: done · Owner: Kiro · Date: 2026-12-03
 | `POST /api/generate` | Response design gains optional `look`. |
 | `POST /api/render` | New. Renders a look with FLUX.3 Klein. Rate limited. |
 | `PATCH /api/designs/[id]` | New. Saves a look (owner = user id or session id). |
-| `POST /api/patterns` | New. Printable pattern sheet from a posted plan (for remixes). |
+| `POST /api/patterns` | New. Printable pattern sheet from a posted look, with the plan rebuilt from the catalog (for remixes). |
 
 ## Acceptance criteria
 - [x] Hero table turns by drag, touch, and arrow keys; inertia; settles on a piece.
