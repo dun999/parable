@@ -19,8 +19,8 @@ const LINKS = [
 
 function Logo({ onClick }: { onClick?: () => void }) {
   return (
-    <Link href="/" onClick={onClick} className="group -ml-1 flex h-11 shrink-0 items-center gap-2.5 rounded-lg px-1" aria-label="Parable, home">
-      <Mark className="h-7 w-7 transition-transform duration-300 group-hover:-rotate-12" />
+    <Link href="/" onClick={onClick} className="-ml-1 flex h-11 shrink-0 items-center gap-2.5 rounded-lg px-1" aria-label="Parable, home">
+      <Mark className="h-7 w-7" />
       <span className="font-display text-[23px] leading-none text-ink">Parable</span>
     </Link>
   );
@@ -43,6 +43,8 @@ export function Header() {
   useEffect(() => setSheet(false), [pathname]);
 
   const active = (href: string) => !href.startsWith("/#") && pathname.startsWith(href);
+  // in the studio the page's own button is the primary action; a second "Start designing" would compete
+  const inStudio = pathname.startsWith("/design");
   const signInHref = `/auth/signin?callbackUrl=${encodeURIComponent(pathname || "/")}`;
   const firstName = session?.user?.name?.split(" ")[0] ?? "Account";
 
@@ -107,9 +109,11 @@ export function Header() {
               Sign in
             </Link>
           )}
-          <Button asChild className="ml-2">
-            <Link href="/design">Start designing</Link>
-          </Button>
+          {!inStudio && (
+            <Button asChild className="ml-2">
+              <Link href="/design">Start designing</Link>
+            </Button>
+          )}
         </nav>
 
         {/* narrow screens: one menu button opens a sheet with every link */}
@@ -157,9 +161,11 @@ export function Header() {
                     )}
                   </li>
                 </ul>
-                <Button asChild className="mt-6 w-full">
-                  <Link href="/design" onClick={() => setSheet(false)}>Start designing</Link>
-                </Button>
+                {!inStudio && (
+                  <Button asChild className="mt-6 w-full">
+                    <Link href="/design" onClick={() => setSheet(false)}>Start designing</Link>
+                  </Button>
+                )}
               </nav>
             </Dialog.Content>
           </Dialog.Portal>

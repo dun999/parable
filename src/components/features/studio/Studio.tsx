@@ -107,7 +107,7 @@ function PresetStarter({ kind, onPick, className }: { kind: MakeKind; onPick: (p
               title={p.name}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={cat.presetArt(p.id)} alt="" className="h-14 w-auto transition-transform duration-200 group-hover:-translate-y-0.5" loading="lazy" decoding="async" />
+              <img src={cat.presetArt(p.id)} alt="" className="h-14 w-auto transition-[filter] duration-200 group-hover:brightness-125" loading="lazy" decoding="async" />
             </button>
           </li>
         ))}
@@ -506,7 +506,7 @@ export function Studio() {
             {phase === "failed" && genError && (
               <div className="mx-auto max-w-xl py-10 text-center" role="alert">
                 <h2 id="result-title" className="font-display text-h3-sm text-ink lg:text-h3">
-                  {genError.code === "LIMIT_REACHED" ? "That's your three free designs." : genError.code === "NOT_FOUND" ? "That design isn't here." : "The pattern tore."}
+                  {genError.code === "LIMIT_REACHED" ? "That's your three free designs." : genError.code === "NOT_FOUND" ? "That design isn't here." : "We couldn't finish that design."}
                 </h2>
                 <p className="mt-3 text-small text-ink-body">
                   {genError.code === "LIMIT_REACHED" ? "Sign in to keep designing. Everything you've entered stays on this page." : genError.message}

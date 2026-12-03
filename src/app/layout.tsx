@@ -37,20 +37,22 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
+const DESCRIPTION =
+  "Photograph your recycling and Parable designs a Halloween costume to wear or a knick-knack for the shelf around it, with every piece sized, a cutting list, build steps and safety notes.";
+
 export const metadata: Metadata = {
   title: {
-    default: "Parable — Sustainable AI Halloween Costumes",
+    default: "Parable: Halloween costumes and knick-knacks from your recycling",
     template: "%s · Parable",
   },
-  description:
-    "Transform recycled household materials into unique Halloween costumes with AI. Upload photos, receive a complete design with cutting patterns and instructions.",
-  keywords: ["halloween costume", "sustainable", "recycled", "AI design", "DIY costume"],
+  description: DESCRIPTION,
+  keywords: ["halloween costume", "knick-knack", "halloween decoration", "upcycled", "recycled", "sustainable", "DIY costume", "papier-mâché"],
   openGraph: {
     type: "website",
     siteName: "Parable",
     url: "https://useparable.xyz",
-    title: "Parable — Sustainable AI Halloween Costumes",
-    description: "Transform recycled household materials into unique Halloween costumes with AI.",
+    title: "Parable: Halloween costumes and knick-knacks from your recycling",
+    description: DESCRIPTION,
   },
 };
 

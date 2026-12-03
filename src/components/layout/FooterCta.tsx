@@ -7,10 +7,15 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { Heading } from "@/components/ui/Heading";
 
-/** The closing call to action. The studio is the workshop itself, so it isn't repeated there. */
+/**
+ * The closing call to action, on the pages that introduce Parable. Task pages already have
+ * their own primary action (the studio, sign-in, your designs), so it would compete there.
+ */
+const TASK_PAGES = ["/design", "/auth", "/profile"];
+
 export function FooterCta() {
   const pathname = usePathname();
-  if (pathname?.startsWith("/design")) return null;
+  if (TASK_PAGES.some((p) => pathname?.startsWith(p))) return null;
   return (
     <Container className="pb-20 pt-20 lg:pb-28 lg:pt-32">
       <Heading level={2}>Make something this weekend.</Heading>

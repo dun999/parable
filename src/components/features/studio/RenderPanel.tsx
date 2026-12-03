@@ -78,7 +78,7 @@ export function RenderPanel({ kind = "costume", look, status, imageUrl, error, s
         </Button>
         {remaining !== null && <span className="nums text-small text-ink-body">{remaining} painting{remaining === 1 ? "" : "s"} left this hour</span>}
       </div>
-      <p className="mt-4 max-w-md text-caption text-ink-muted">Paintings are a guide. Yours will look handmade, which is the point.</p>
+      <p className="mt-4 max-w-md text-caption text-ink-muted">The painting is a guide. Yours will look handmade.</p>
     </div>
   );
 }

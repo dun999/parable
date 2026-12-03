@@ -209,7 +209,7 @@ export function assemblyFromPlan(plan: BuildPlan): PlanStep[] {
     ...plan.components.map((c) => ({
       title: `Make the ${c.name.toLowerCase()}`,
       description: c.cuttingInstructions,
-      tips: [`Size: ${c.dimensions}${c.quantity > 1 ? ` · make ${c.quantity}` : ""}`],
+      tips: [`Size: ${c.dimensions}${c.quantity > 1 ? `, make ${c.quantity}` : ""}`],
     })),
     {
       title: "Fit and finish",

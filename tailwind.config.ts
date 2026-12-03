@@ -6,7 +6,7 @@ import type { Config } from "tailwindcss";
  * (ink-faint is the floor: 5.1:1 on ground, 4.8:1 on raised; keep it off lighter surfaces).
  */
 const ink = { DEFAULT: "#efe3c8", body: "#c2b8a3", muted: "#9a907c", faint: "#8c8270" };
-const ground = { DEFAULT: "#100e0b", raised: "#18150f", sunken: "#0b0a08" };
+const ground = { DEFAULT: "#100e0b", raised: "#18150f" };
 const accent = { DEFAULT: "#d9702e", hover: "#e8843f" };
 
 const config: Config = {
@@ -27,13 +27,6 @@ const config: Config = {
         /** Eco and impact numbers only. */
         sage: "#9fb087",
         danger: "#e59a82",
-        // ── Legacy names, mapped onto the new palette while pages are rebuilt (removed in the copy pass)
-        night: { DEFAULT: ground.DEFAULT, raised: ground.raised, deep: "#1d1b16", sunken: ground.sunken },
-        bone: { DEFAULT: ink.DEFAULT, soft: ink.body, muted: ink.muted, faint: ink.faint, ghost: "#3b3529" },
-        paper: { DEFAULT: ink.DEFAULT, dim: ink.body, ink: ink.muted },
-        ember: { DEFAULT: accent.DEFAULT, light: accent.hover, dark: "#b85a20" },
-        moss: { DEFAULT: "#9fb087", light: "#9fb087", dark: "#9fb087" },
-        plum: { DEFAULT: ink.muted, light: ink.body, dark: ink.faint },
       },
       fontFamily: {
         display: ["var(--font-display)", "Georgia", "serif"],

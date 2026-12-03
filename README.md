@@ -1,6 +1,6 @@
-# 🎃 Parable — sustainable Halloween costumes from household waste
+# Parable: Halloween costumes and knick-knacks from household recycling
 
-> Photograph what's in your recycling bin, get a costume you can actually build.
+> Photograph what's in your recycling bin and get a costume to wear or a knick-knack for the shelf, planned and sized so you can actually build it.
 
 **[useparable.xyz](https://useparable.xyz)** · Built with [Kiro](https://kiro.dev) for Kiroween 2026, **Frankenstein** category
 
@@ -8,15 +8,22 @@
 
 ## What is Parable?
 
-Upload photos of cardboard, foil, newspaper, burlap and other household waste, enter your measurements, and Parable designs a costume around what you actually have:
+Upload photos of cardboard, foil, newspaper, burlap and other household waste, and Parable designs something around what you actually have. The studio makes two kinds of thing from the same scan:
 
-- **Material scan**: a vision model identifies each material, its colour, condition and how useful it is for costumes
-- **Costume design**: components, cutting dimensions sized to your body, assembly steps and safety notes
-- **Customizer**: swap parts between the four base costumes (Boxbot, Foil Knight, Newsprint Witch, Burlap Scarecrow) and recolour every part
-- **Final render**: one AI painting of your customized figure
+- **A costume** (the default), sized to the wearer's measurements.
+- **A knick-knack**: a small piece for a shelf, desk, windowsill or doorstep, 10 to 40 cm tall. You pick a size (Mini 10 cm, Shelf 20 cm, Showpiece 35 cm, or exact centimetres) and where it's going. The mood is Halloween by default; the "Everyday" wish drops the spooky theme.
+
+Both kinds go through the same steps:
+
+- **Material scan**: a vision model identifies each material, its colour and its condition
+- **Design**: components with cutting dimensions, assembly steps and safety notes
+- **Customizer**: swap parts between the presets and recolour every part. Costumes mix the Boxbot 3000, Foil Knight, Newsprint Witch and Burlap Scarecrow; knick-knacks mix the Box Manor, Tin Lantern, Newsprint Pumpkin and Potion Bottle (body, top, decor and an optional light)
+- **Final render**: one AI painting of your piece, worn by a person or standing on a shelf at dusk
 - **Printable cutting sheet** with each piece's dimensions, and a **waste-diverted estimate** in kg
 
-All illustrations on the site, including the hero work table, the costume figures and the footer, are drawn in code as deterministic SVG scratchboard engravings (`src/lib/art/`). No stock or AI-generated images are bundled.
+Anything that lights up uses battery LED tea lights or fairy lights. The prompts and the default safety notes never suggest a real flame near paper, card or fabric.
+
+All illustrations on the site, including the hero work table, the costume figures, the knick-knacks and the footer, are drawn in code as deterministic SVG scratchboard engravings (`src/lib/art/`). No stock or AI-generated images are bundled.
 
 ## The Frankenstein connection
 
@@ -25,11 +32,20 @@ Parable stitches three different AI models and a hand-written SVG art engine int
 | Part | Default model | Role |
 |---|---|---|
 | Vision | `google/gemini-2.5-flash-lite` | Identifies materials in uploaded photos |
-| Text | `deepseek/deepseek-v4.1-flash-1017` | Writes the costume design as validated JSON |
-| Image | `black-forest-labs/flux-3-image-klein` | Paints the final render from your customized figure |
-| Art engine | in-repo SVG code | Draws the costumes and customizer previews |
+| Text | `deepseek/deepseek-v4.1-flash-1017` | Writes the costume or knick-knack design as validated JSON |
+| Image | `black-forest-labs/flux-3-image-klein` | Paints the final render, using the engraved sketch of your piece as the reference |
+| Art engine | in-repo SVG code | Draws the costumes, knick-knacks and customizer previews |
 
 Override any model with `OPENROUTER_VISION_MODEL`, `OPENROUTER_TEXT_MODEL` or `OPENROUTER_IMAGE_MODEL`. All AI output is checked with Zod before use (`src/lib/schemas.ts`), and prompts live in `src/lib/ai/prompts.ts`.
+
+### Two kinds, one architecture
+
+Knick-knacks reuse the costume pipeline instead of adding a second one. `type MakeKind = "costume" | "knickknack"` (`src/lib/make/kind.ts`) runs through every layer, and costume is the default wherever `kind` is missing, so older clients and saved designs behave as before.
+
+- **Catalogs**: `src/lib/costume/catalog.ts` and `src/lib/knickknack/catalog.ts` share one shape (slots, parts with recipes, presets, draw order), registered in `src/lib/make/catalog.ts`. Knick-knack part ids start with `kk-`, so no id collides with a costume part.
+- **Art**: knick-knack parts are drawn on a shared 400×400 shelf canvas with its own anchors, so any top fits any body. Presets are served at `/art/knickknack/{id}.svg` and every part at `/art/part/{partId}.svg`.
+- **APIs**: `/api/generate`, `/api/render`, `/api/designs/[id]` and `/api/patterns` accept `kind` and validate the look against that kind's catalog.
+- **Studio URLs**: `/design?make=knickknack` opens knick-knack mode, `/design?remix=<preset>` starts from a preset of either kind, and `/design?design=<id>` opens a saved design (yours, or a public one read-only).
 
 ## Getting started
 
@@ -54,6 +70,8 @@ npm run db:push       # creates prisma/prisma/dev.db
 npm run dev
 ```
 
+Upgrading an existing database: back up `prisma/prisma/dev.db`, then run `npm run db:push` again. It adds the `kind` (default `"costume"`) and `sizeJson` columns and makes body measurements optional; existing designs keep working.
+
 Open [http://localhost:3000](http://localhost:3000). The studio is at `/design` and the public gallery at `/gallery`.
 
 ### Environment variables
@@ -66,7 +84,7 @@ NEXTAUTH_SECRET="your-secret"
 OPENROUTER_API_KEY="sk-or-..."
 ```
 
-You can try the studio without signing in. Anonymous visitors get 3 designs; signed-in users get unlimited designs. Sign-in uses GitHub, Google or an email magic link through Resend, and each needs its own credentials in `.env.local`.
+You can try the studio without signing in. Anonymous visitors get 3 designs, costumes and knick-knacks counted together; signed-in users get unlimited designs. Sign-in uses GitHub, Google or an email magic link through Resend, and each needs its own credentials in `.env.local`.
 
 ## Tech stack
 
@@ -86,6 +104,8 @@ npm run test        # unit and route tests (Vitest)
 npm run lint
 npm run test:e2e    # Playwright; starts `npm run dev` on port 3000
 ```
+
+The e2e suites (`e2e/design-flow.spec.ts` for costumes, `e2e/knickknack-flow.spec.ts` for knick-knacks) mock every AI call in the browser, so they need no API key and cost nothing.
 
 To run the e2e suite against a server that is already up, set `PLAYWRIGHT_BASE_URL`, for example `PLAYWRIGHT_BASE_URL=http://localhost:3200 npm run test:e2e`.
 

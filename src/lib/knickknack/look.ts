@@ -169,7 +169,7 @@ export function assemblyFromKnickknackPlan(plan: KnickknackPlan, size: Knickknac
     ...plan.components.map((c) => ({
       title: c.slot === "light" || c.slot === "decor" ? `Add the ${midSentence(c.name)}` : `Make the ${midSentence(c.name)}`,
       description: c.cuttingInstructions,
-      tips: [`Size: ${c.dimensions}${c.quantity > 1 ? ` · make ${c.quantity}` : ""}`],
+      tips: [`Size: ${c.dimensions}${c.quantity > 1 ? `, make ${c.quantity}` : ""}`],
     })),
     {
       title: "Finish and place it",

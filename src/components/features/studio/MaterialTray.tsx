@@ -106,7 +106,7 @@ export function MaterialTray({ photos, onPhotos, onScan, status, error, material
 
         {photos.length === 0 ? (
           <div className="text-center">
-            <p className="text-lead-sm font-medium text-ink lg:text-lead">{isDragActive ? "Let go, we've got it." : "Drop photos of your bin"}</p>
+            <p className="text-lead-sm font-medium text-ink lg:text-lead">{isDragActive ? "Drop to add them" : "Drop photos of your recycling"}</p>
             <p className="mt-2 text-small text-ink-body">
               or <span className="text-ink underline decoration-ink/40 underline-offset-4">browse</span>. JPEG, PNG or WebP, up to {MAX_PHOTOS} photos.
             </p>

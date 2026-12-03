@@ -26,7 +26,7 @@ export function PresetShelf({ kinds = ["costume", "knickknack"], className }: Pr
                 <img
                   src={catalogFor(p.kind).presetArt(p.id)}
                   alt=""
-                  className="h-full w-auto max-w-full object-contain object-bottom transition-transform duration-200 group-hover:-translate-y-1"
+                  className="h-full w-auto max-w-full object-contain object-bottom transition-[filter] duration-200 group-hover:brightness-125"
                   loading="lazy"
                   decoding="async"
                 />

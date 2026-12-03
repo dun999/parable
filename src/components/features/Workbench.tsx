@@ -267,7 +267,8 @@ export function Workbench({ captionClassName }: { captionClassName?: string } = 
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     drag.current = null;
-    if (performance.now() - d.t > 80) vel.current = 0;
+    // no coasting after a flick when the reader asked for reduced motion
+    if (reduced.current || performance.now() - d.t > 80) vel.current = 0;
     vel.current = Math.max(-1.2, Math.min(1.2, vel.current));
     if (Math.abs(vel.current) <= 0.004) {
       const from = rot.current;
@@ -277,7 +278,7 @@ export function Workbench({ captionClassName }: { captionClassName?: string } = 
         const t = from - wrap180(p.spot.phi + from);
         if (Math.abs(t - from) < bestD) { bestD = Math.abs(t - from); to = t; }
       }
-      tween.current = { from, to, start: performance.now(), dur: 600 };
+      tween.current = { from, to, start: performance.now(), dur: reduced.current ? 1 : 600 };
     }
   };
   const onKeyDown = (e: React.KeyboardEvent) => {
