@@ -1,13 +1,17 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Mark } from "./Mark";
+import { Button } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { Heading } from "@/components/ui/Heading";
+import { Label } from "@/components/ui/Label";
 
-const columns: { heading: string; links: { label: string; href: string; external?: boolean }[] }[] = [
+const COLUMNS: { heading: string; links: { label: string; href: string; external?: boolean }[] }[] = [
   {
     heading: "Workshop",
     links: [
-      { label: "Design studio", href: "/design" },
-      { label: "Remix a costume", href: "/design?remix=knight" },
+      { label: "Design a costume", href: "/design" },
+      { label: "Make a knick-knack", href: "/design?make=knickknack" },
       { label: "Gallery", href: "/gallery" },
       { label: "Your designs", href: "/profile" },
     ],
@@ -16,7 +20,7 @@ const columns: { heading: string; links: { label: string; href: string; external
     heading: "About",
     links: [
       { label: "How it works", href: "/#how-it-works" },
-      { label: "The pipeline", href: "/#pipeline" },
+      { label: "Dressing room", href: "/#dressing-room" },
       { label: "Why it matters", href: "/#impact" },
     ],
   },
@@ -24,55 +28,57 @@ const columns: { heading: string; links: { label: string; href: string; external
     heading: "Kiroween 2026",
     links: [
       { label: "Built with Kiro", href: "https://kiro.dev", external: true },
+      { label: "Source on GitHub", href: "https://github.com/dun999/parable", external: true },
       { label: "useparable.xyz", href: "https://useparable.xyz", external: true },
     ],
   },
 ];
 
+const LINK = "link-underline text-small text-ink-body hover:text-ink";
+
 export function Footer() {
   return (
-    <footer className="relative isolate overflow-hidden bg-[linear-gradient(180deg,#0a0a0f_0%,#100f1f_38%,#141433_62%,#0d1512_100%)]">
-      <div className="relative z-10 mx-auto max-w-7xl px-6 pt-28 md:px-12 md:pt-36">
-        {/* closing call to action */}
-        <div className="mx-auto max-w-3xl text-center">
-          <h2 className="font-display text-5xl leading-[0.98] text-paper md:text-7xl">
-            Raise something <em className="text-ember">from the bin.</em>
-          </h2>
-          <p className="mx-auto mt-6 max-w-md text-base leading-relaxed text-bone-muted">
-            Your recycling has been waiting all year for this. Photograph it, design it, make it by Saturday.
+    <footer className="relative isolate overflow-hidden border-t border-line">
+      {/* closing call to action */}
+      <Container className="pt-20 lg:pt-32">
+        <Heading level={2}>Make something this weekend.</Heading>
+        <div className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+          <p className="max-w-xl text-lead-sm text-ink-body lg:text-lead">
+            A costume to wear or a knick-knack for the shelf, from things you already have.
           </p>
-          <Link
-            href="/design"
-            className="group mt-9 inline-flex items-center gap-2.5 rounded-full bg-ember px-7 py-3.5 text-sm font-semibold text-night shadow-[0_0_50px_-10px_rgba(249,115,22,0.8)] transition-[background-color,transform] hover:bg-ember-light active:scale-[0.98]"
-          >
-            Open the workshop
-            <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-          </Link>
+          <Button asChild>
+            <Link href="/design">
+              Open the workshop <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </Button>
         </div>
+      </Container>
 
-        <div className="mt-28 grid gap-12 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
-          <div>
-            <div className="flex items-center gap-3">
+      {/* the link columns sit in the scene's empty night sky */}
+      <div className="relative mt-20 bg-[linear-gradient(180deg,#100e0b_0%,#11111d_30%,#141430_62%,#10150f_100%)] lg:mt-28">
+        <Container className="relative z-10 grid grid-cols-2 gap-x-6 gap-y-10 pt-12 lg:grid-cols-12 lg:pt-14">
+          <div className="col-span-2 lg:col-span-6">
+            <Link href="/" className="inline-flex items-center gap-3 rounded-lg" aria-label="Parable, home" data-brand>
               <Mark className="h-9 w-9" />
-              <span className="font-display text-3xl text-paper">Parable</span>
-            </div>
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-bone-muted">
-              A costume workshop for your recycling bin. Every drawing on this site is generated from code, line by line.
+              <span className="font-display text-[30px] leading-none text-ink">Parable</span>
+            </Link>
+            <p className="mt-4 max-w-sm text-small text-ink-body">
+              Halloween costumes and knick-knacks from household recycling. Every drawing on this site is generated from code, line by line.
             </p>
-            <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.2em] text-bone-faint">© {new Date().getFullYear()} Parable</p>
+            <p className="nums mt-5 text-caption text-ink-muted">© {new Date().getFullYear()} Parable</p>
           </div>
-          {columns.map((col) => (
-            <div key={col.heading}>
-              <p className="mb-5 font-display text-xl italic text-paper/90">{col.heading}</p>
-              <ul className="space-y-3">
+          {COLUMNS.map((col) => (
+            <div key={col.heading} className="lg:col-span-2">
+              <Label className="text-[20px] text-ink">{col.heading}</Label>
+              <ul className="mt-4 space-y-3">
                 {col.links.map(({ label, href, external }) => (
                   <li key={label}>
                     {external ? (
-                      <a href={href} target="_blank" rel="noreferrer" className="ink-link text-sm text-bone-soft hover:text-paper">
+                      <a href={href} target="_blank" rel="noreferrer" className={LINK}>
                         {label}
                       </a>
                     ) : (
-                      <Link href={href} className="ink-link text-sm text-bone-soft hover:text-paper">
+                      <Link href={href} className={LINK}>
                         {label}
                       </Link>
                     )}
@@ -81,19 +87,19 @@ export function Footer() {
               </ul>
             </div>
           ))}
-        </div>
-      </div>
+        </Container>
 
-      {/* the engraved pumpkin patch */}
-      <div className="relative -mt-8 aspect-[1920/820] min-h-[360px] w-full">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/art/scene/footer.svg"
-          alt="An engraved night scene: a scarecrow over a pumpkin patch, gravestones for single-use plastic and fast fashion, a witch crossing the moon."
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 h-full w-full object-cover object-bottom"
-        />
+        {/* the engraved pumpkin patch */}
+        <div className="relative -mt-4 aspect-[1920/820] min-h-[260px] w-full lg:-mt-24">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/art/scene/footer.svg"
+            alt="An engraved night scene: a scarecrow over a pumpkin patch, gravestones for single-use plastic and fast fashion, a witch crossing the moon."
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover object-bottom"
+          />
+        </div>
       </div>
     </footer>
   );

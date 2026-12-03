@@ -64,11 +64,28 @@ test.describe("Landing", () => {
     await expect(page.getByRole("heading", { level: 2, name: "Boxbot 3000" })).toBeHidden();
   });
 
-  test("header has navigation links", async ({ page }) => {
+  test("header has navigation links", async ({ page, isMobile }) => {
     await page.goto("/");
+    // phones get one menu button that opens a sheet with every link
+    if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
     const nav = page.getByRole("navigation", { name: /main navigation/i });
     await expect(nav.getByRole("link", { name: "Gallery", exact: true })).toBeVisible();
-    await expect(nav.getByRole("link", { name: "Design", exact: true })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "How it works", exact: true })).toBeVisible();
+    await expect(nav.getByRole("link", { name: "Sign in" })).toBeVisible();
+    // "Design" and "Start" both went to the studio; the one CTA remains
+    await expect(nav.getByRole("link", { name: "Start designing" })).toHaveAttribute("href", "/design");
+  });
+
+  test("the phone menu traps focus and closes on Escape", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the sheet only exists on narrow screens");
+    await page.goto("/");
+    await page.getByRole("button", { name: "Menu" }).click();
+    const sheet = page.getByRole("dialog", { name: "Menu" });
+    await expect(sheet).toBeVisible();
+    for (let i = 0; i < 12; i++) await page.keyboard.press("Tab");
+    expect(await sheet.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
   });
 });
 

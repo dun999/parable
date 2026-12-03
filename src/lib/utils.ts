@@ -1,5 +1,15 @@
 import { type ClassValue, clsx } from "clsx";
-import { twMerge } from "tailwind-merge";
+import { extendTailwindMerge } from "tailwind-merge";
+
+// The custom type scale (tailwind.config.ts fontSize) must be known to tailwind-merge,
+// otherwise `text-small` reads as a colour and is dropped next to `text-ink`.
+const twMerge = extendTailwindMerge({
+  extend: {
+    classGroups: {
+      "font-size": [{ text: ["display", "display-sm", "h2", "h2-sm", "h3", "h3-sm", "lead", "lead-sm", "body", "small", "caption"] }],
+    },
+  },
+});
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

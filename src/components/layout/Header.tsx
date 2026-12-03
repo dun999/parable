@@ -2,123 +2,168 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSession, signIn, signOut } from "next-auth/react";
-import { useEffect, useRef, useState } from "react";
+import { useSession, signOut } from "next-auth/react";
+import { useEffect, useState } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import * as Menu from "@radix-ui/react-dropdown-menu";
+import { Menu as MenuIcon, X } from "lucide-react";
 import { Mark } from "./Mark";
+import { Button } from "@/components/ui/Button";
+import { CONTAINER } from "@/components/ui/Container";
 import { cn } from "@/lib/utils";
 
-const NAV = [
-  { href: "/design", label: "Design" },
+const LINKS = [
   { href: "/gallery", label: "Gallery" },
-  { href: "/#how-it-works", label: "How it works", wide: true },
+  { href: "/#how-it-works", label: "How it works" },
 ];
+
+function Logo({ onClick }: { onClick?: () => void }) {
+  return (
+    <Link href="/" onClick={onClick} className="group -ml-1 flex h-11 shrink-0 items-center gap-2.5 rounded-lg px-1" aria-label="Parable, home">
+      <Mark className="h-7 w-7 transition-transform duration-300 group-hover:-rotate-12" />
+      <span className="font-display text-[23px] leading-none text-ink">Parable</span>
+    </Link>
+  );
+}
 
 export function Header() {
   const pathname = usePathname();
   const { data: session, status } = useSession();
-  const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const [sheet, setSheet] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open]);
+  // a link in the sheet navigates; close the sheet when the page changes
+  useEffect(() => setSheet(false), [pathname]);
 
-  const isActive = (href: string) => (href.startsWith("/#") ? false : pathname.startsWith(href));
+  const active = (href: string) => !href.startsWith("/#") && pathname.startsWith(href);
+  const signInHref = `/auth/signin?callbackUrl=${encodeURIComponent(pathname || "/")}`;
+  const firstName = session?.user?.name?.split(" ")[0] ?? "Account";
 
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-3 sm:pt-5">
-      <div
-        className={cn(
-          "pointer-events-auto flex w-full max-w-[880px] items-center gap-1 rounded-full py-1.5 pl-2 pr-1.5 transition-[background-color,box-shadow,backdrop-filter] duration-500",
-          scrolled
-            ? "bg-[#0d0c12]/80 shadow-[0_10px_40px_-12px_rgba(0,0,0,0.8),inset_0_0_0_1px_rgba(239,227,200,0.06)] backdrop-blur-xl"
-            : "bg-[#0d0c12]/40 backdrop-blur-md",
-        )}
-      >
-        <Link href="/" className="group flex shrink-0 items-center gap-2 rounded-full py-1 pl-1.5 pr-3" aria-label="Parable, home">
-          <Mark className="h-7 w-7 transition-transform duration-500 group-hover:-rotate-12" />
-          <span className="font-display text-[1.35rem] leading-none text-paper">Parable</span>
-        </Link>
+    <header
+      className={cn(
+        "fixed inset-x-0 top-0 z-50 border-b transition-colors duration-200",
+        scrolled || sheet ? "border-line bg-ground" : "border-transparent bg-transparent",
+      )}
+    >
+      <div className={cn(CONTAINER, "flex h-16 items-center gap-6")}>
+        <Logo />
 
-        <nav className="flex flex-1 items-center justify-center gap-0.5" aria-label="Main navigation">
-          {NAV.map(({ href, label, wide }) => (
+        {/* wide screens: the links sit on the right with the account and the one CTA */}
+        <nav aria-label="Main navigation" className="ml-auto hidden items-center gap-1 md:flex">
+          {LINKS.map((l) => (
             <Link
-              key={href}
-              href={href}
-              aria-current={isActive(href) ? "page" : undefined}
+              key={l.href}
+              href={l.href}
+              aria-current={active(l.href) ? "page" : undefined}
               className={cn(
-                "rounded-full px-3 py-1.5 text-[13px] transition-colors sm:px-4",
-                wide && "hidden md:block",
-                isActive(href) ? "bg-paper/[0.08] text-paper" : "text-bone-muted hover:text-paper",
+                "link-underline rounded-lg px-3 py-2.5 text-small",
+                active(l.href) ? "text-ink decoration-current" : "text-ink-body hover:text-ink",
               )}
             >
-              {label}
+              {l.label}
             </Link>
           ))}
+          {status === "loading" ? (
+            <span className="mx-3 h-5 w-14 rounded-lg bg-ink/[0.06]" aria-hidden="true" />
+          ) : session ? (
+            <Menu.Root modal={false}>
+              <Menu.Trigger asChild>
+                <button type="button" className="flex h-11 items-center gap-2 rounded-lg px-2 text-small text-ink-body transition-colors hover:text-ink" aria-label={`Account: ${firstName}`}>
+                  {session.user?.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={session.user.image} alt="" className="h-7 w-7 rounded-full" />
+                  ) : (
+                    <span className="grid h-7 w-7 place-items-center rounded-full border border-line-strong text-caption text-ink">{firstName[0]}</span>
+                  )}
+                  <span className="hidden lg:inline">{firstName}</span>
+                </button>
+              </Menu.Trigger>
+              <Menu.Portal>
+                <Menu.Content align="end" sideOffset={8} className="z-[60] min-w-44 rounded-lg border border-line bg-ground-raised p-1 shadow-xl shadow-black/50">
+                  <Menu.Item asChild>
+                    <Link href="/profile" className="block rounded-lg px-3 py-2.5 text-small text-ink-body outline-none data-[highlighted]:bg-ink/[0.07] data-[highlighted]:text-ink">
+                      Your designs
+                    </Link>
+                  </Menu.Item>
+                  <Menu.Item
+                    onSelect={() => void signOut()}
+                    className="cursor-pointer rounded-lg px-3 py-2.5 text-small text-ink-body outline-none data-[highlighted]:bg-ink/[0.07] data-[highlighted]:text-ink"
+                  >
+                    Sign out
+                  </Menu.Item>
+                </Menu.Content>
+              </Menu.Portal>
+            </Menu.Root>
+          ) : (
+            <Link href={signInHref} className="link-underline rounded-lg px-3 py-2.5 text-small text-ink-body hover:text-ink">
+              Sign in
+            </Link>
+          )}
+          <Button asChild className="ml-2">
+            <Link href="/design">Start designing</Link>
+          </Button>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1">
-          {status === "loading" ? (
-            <div className="h-8 w-20 animate-pulse rounded-full bg-paper/5" />
-          ) : session ? (
-            <div className="relative" ref={menuRef}>
-              <button
-                onClick={() => setOpen(!open)}
-                className="flex items-center gap-2 rounded-full py-1 pl-1 pr-3 text-[13px] text-bone-muted transition-colors hover:text-paper"
-                aria-expanded={open}
-                aria-haspopup="menu"
-              >
-                {session.user?.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={session.user.image} alt="" className="h-7 w-7 rounded-full" />
-                ) : (
-                  <span className="grid h-7 w-7 place-items-center rounded-full bg-ember/20 text-xs font-semibold text-ember">
-                    {session.user?.name?.[0] ?? "?"}
-                  </span>
-                )}
-                <span className="hidden sm:inline">{session.user?.name?.split(" ")[0]}</span>
-              </button>
-              {open && (
-                <div role="menu" className="absolute right-0 top-full mt-3 w-44 overflow-hidden rounded-2xl bg-[#14121b] py-1.5 shadow-[0_20px_60px_-10px_rgba(0,0,0,0.9)]">
-                  <Link role="menuitem" href="/profile" className="block px-4 py-2 text-sm text-bone-muted transition-colors hover:bg-paper/5 hover:text-paper" onClick={() => setOpen(false)}>
-                    Your designs
-                  </Link>
-                  <button role="menuitem" className="block w-full px-4 py-2 text-left text-sm text-bone-muted transition-colors hover:bg-paper/5 hover:text-paper" onClick={() => { setOpen(false); void signOut(); }}>
-                    Sign out
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <button onClick={() => void signIn()} className="hidden rounded-full px-3 py-1.5 text-[13px] text-bone-muted transition-colors hover:text-paper sm:block">
-              Sign in
-            </button>
-          )}
-          <Link
-            href="/design"
-            className="whitespace-nowrap rounded-full bg-ember px-4 py-2 text-[13px] font-semibold text-night transition-[background-color,transform] hover:bg-ember-light active:scale-[0.97]"
-          >
-            Start
-          </Link>
-        </div>
+        {/* narrow screens: one menu button opens a sheet with every link */}
+        <Dialog.Root open={sheet} onOpenChange={setSheet}>
+          <Dialog.Trigger asChild>
+            <Button variant="icon" className="-mr-2 ml-auto md:hidden" aria-label="Menu">
+              <MenuIcon className="h-5 w-5" aria-hidden="true" />
+            </Button>
+          </Dialog.Trigger>
+          <Dialog.Portal>
+            <Dialog.Overlay className="fixed inset-0 z-[60] bg-ground/80 animate-fade md:hidden" />
+            <Dialog.Content aria-describedby={undefined} className="fixed inset-x-0 top-0 z-[70] max-h-[100svh] overflow-y-auto border-b border-line bg-ground pb-6 shadow-2xl shadow-black/60 animate-fade md:hidden">
+              <Dialog.Title className="sr-only">Menu</Dialog.Title>
+              <div className={cn(CONTAINER, "flex h-16 items-center")}>
+                <Logo onClick={() => setSheet(false)} />
+                <Dialog.Close asChild>
+                  <Button variant="icon" className="-mr-2 ml-auto" aria-label="Close menu">
+                    <X className="h-5 w-5" aria-hidden="true" />
+                  </Button>
+                </Dialog.Close>
+              </div>
+              <nav aria-label="Main navigation" className={cn(CONTAINER, "pt-2")}>
+                <ul className="divide-y divide-line border-y border-line">
+                  {[...LINKS, ...(session ? [{ href: "/profile", label: "Your designs" }] : [])].map((l) => (
+                    <li key={l.href}>
+                      <Link
+                        href={l.href}
+                        onClick={() => setSheet(false)}
+                        aria-current={active(l.href) ? "page" : undefined}
+                        className="flex h-14 items-center text-lead-sm text-ink-body hover:text-ink aria-[current=page]:text-ink"
+                      >
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                  <li>
+                    {session ? (
+                      <button type="button" onClick={() => { setSheet(false); void signOut(); }} className="flex h-14 w-full items-center text-left text-lead-sm text-ink-body hover:text-ink">
+                        Sign out
+                      </button>
+                    ) : (
+                      <Link href={signInHref} onClick={() => setSheet(false)} className="flex h-14 items-center text-lead-sm text-ink-body hover:text-ink">
+                        Sign in
+                      </Link>
+                    )}
+                  </li>
+                </ul>
+                <Button asChild className="mt-6 w-full">
+                  <Link href="/design" onClick={() => setSheet(false)}>Start designing</Link>
+                </Button>
+              </nav>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
       </div>
     </header>
   );
