@@ -15,6 +15,7 @@ import {
   describeKnickknack,
   inferKnickknackLook,
   knickknackLookFromModel,
+  midSentence,
   resolveSize,
   sizeKnickknackRecipe,
   withLedRule,
@@ -123,7 +124,14 @@ describe("build plan and steps", () => {
     expect(steps.map((s) => s.stepNumber)).toEqual(steps.map((_, i) => i + 1));
     expect(steps.at(-1)!.title).toBe("Finish and place it");
     expect(steps.at(-1)!.description).toContain("doorstep");
-    expect(steps.find((s) => s.title === "Add the led tea light")).toBeTruthy();
+    expect(steps.find((s) => s.title === "Add the LED tea light")).toBeTruthy();
+    expect(steps[0]!.description).toContain("battery LED tea light");
+  });
+
+  it("lower-cases names mid-sentence but keeps acronyms", () => {
+    expect(midSentence("Battery LED tea light")).toBe("battery LED tea light");
+    expect(midSentence("Tin can + Kitchen foil")).toBe("tin can + kitchen foil");
+    expect(midSentence("Papier-mâché pumpkin")).toBe("papier-mâché pumpkin");
   });
 });
 

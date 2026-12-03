@@ -17,7 +17,7 @@ describe("POST /api/patterns", () => {
     const html = await res.text();
     expect(html).toContain("Box house");
     expect(html).toContain("Roof");
-    expect(html).toContain("A recycled Halloween knick-knack");
+    expect(html).toContain("A recycled knick-knack");
     expect(html).toContain(LED_RULE);
     expect(html).toContain("windowsill");
     expect(res.headers.get("content-disposition")).toContain("box-manor-pattern.html");

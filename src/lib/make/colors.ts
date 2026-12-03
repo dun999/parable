@@ -57,6 +57,12 @@ export function colorFromName(name: string): string | null {
   return null;
 }
 
+/** Two hexes a viewer would call the same swatch (RGB distance under 16 of 441). */
+export function nearColor(a: string, b: string): boolean {
+  const ch = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  return Math.hypot(ch(a, 0) - ch(b, 0), ch(a, 1) - ch(b, 1), ch(a, 2) - ch(b, 2)) < 16;
+}
+
 /** Unique colors found among the scanned materials. */
 export function binColors(materials: { color: string[] }[]): string[] {
   const out: string[] = [];

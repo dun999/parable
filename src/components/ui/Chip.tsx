@@ -12,14 +12,16 @@ export function Chip({ className, children, ...rest }: React.HTMLAttributes<HTML
 
 interface ChipButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   pressed: boolean;
+  /** "radio" for one-of-many groups (inside role="radiogroup"), else a toggle. */
+  mode?: "toggle" | "radio";
 }
 
-/** A toggle chip (wishes, places). Pressed reads as a filled ink chip. */
-export const ChipButton = React.forwardRef<HTMLButtonElement, ChipButtonProps>(({ pressed, className, children, ...rest }, ref) => (
+/** A toggle chip (wishes) or a radio chip (place). Pressed reads as a filled ink chip. */
+export const ChipButton = React.forwardRef<HTMLButtonElement, ChipButtonProps>(({ pressed, mode = "toggle", className, children, ...rest }, ref) => (
   <button
     ref={ref}
     type="button"
-    aria-pressed={pressed}
+    {...(mode === "radio" ? { role: "radio", "aria-checked": pressed } : { "aria-pressed": pressed })}
     className={cn(
       "inline-flex h-10 items-center rounded-lg border px-3.5 text-small transition-colors duration-150",
       pressed ? "border-ink bg-ink text-ground" : "border-line-strong text-ink-body hover:border-ink/60 hover:text-ink",

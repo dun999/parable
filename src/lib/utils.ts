@@ -15,6 +15,11 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+/** "smooth" unless the reader asked for reduced motion: script scrolling ignores the CSS setting. */
+export function scrollBehavior(): ScrollBehavior {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+}
+
 export function formatWaste(kg: number): string {
   if (kg >= 1) return `${kg.toFixed(1)} kg`;
   return `${(kg * 1000).toFixed(0)} g`;

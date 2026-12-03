@@ -65,6 +65,11 @@ export function placeLabel(size: KnickknackSize = DEFAULT_SIZE): string {
 
 const r1 = (n: number) => Math.max(1, Math.round(n));
 
+/** Lower-case a name for use mid-sentence, keeping acronyms such as LED. */
+export function midSentence(s: string): string {
+  return s.replace(/[A-Za-z][A-Za-z'-]*/g, (w) => (w.length > 1 && w === w.toUpperCase() ? w : w.toLowerCase()));
+}
+
 /** Fill a recipe's {placeholders} from the size (defaults to a 20 cm shelf piece). */
 export function sizeKnickknackRecipe(template: string, size: KnickknackSize = DEFAULT_SIZE): string {
   const { heightCm: h, widthCm: w } = resolveSize(size);
@@ -158,11 +163,11 @@ export function assemblyFromKnickknackPlan(plan: KnickknackPlan, size: Knickknac
   const steps: { title: string; description: string; tips: string[] }[] = [
     {
       title: "Lay everything out",
-      description: `Gather ${plan.components.map((c) => c.material.toLowerCase()).join("; ")}. Rinse tins and bottles, flatten the boxes and peel off labels.`,
+      description: `Gather ${plan.components.map((c) => midSentence(c.material)).join("; ")}. Rinse tins and bottles, flatten the boxes and peel off labels.`,
       tips: ["Cover the table with newspaper before you paste or paint."],
     },
     ...plan.components.map((c) => ({
-      title: c.slot === "light" || c.slot === "decor" ? `Add the ${c.name.toLowerCase()}` : `Make the ${c.name.toLowerCase()}`,
+      title: c.slot === "light" || c.slot === "decor" ? `Add the ${midSentence(c.name)}` : `Make the ${midSentence(c.name)}`,
       description: c.cuttingInstructions,
       tips: [`Size: ${c.dimensions}${c.quantity > 1 ? ` · make ${c.quantity}` : ""}`],
     })),
@@ -200,8 +205,8 @@ export function describeKnickknack(look: KnickknackLook): string {
     const def = PART_BY_ID[look.parts[slot]];
     if (!def) continue;
     const c = look.colors[slot];
-    if (slot === "light") bits.push(`lit by ${def.name.toLowerCase()} (battery powered) glowing ${colorWord(c.main)}`);
-    else bits.push(`${def.name.toLowerCase()} (${def.recipe.material.toLowerCase()}) in ${colorWord(c.main)} with ${colorWord(c.trim)} details`);
+    if (slot === "light") bits.push(`lit by ${midSentence(def.name)} (battery powered) glowing ${colorWord(c.main)}`);
+    else bits.push(`${midSentence(def.name)} (${midSentence(def.recipe.material)}) in ${colorWord(c.main)} with ${colorWord(c.trim)} details`);
   }
   return bits.join("; ");
 }

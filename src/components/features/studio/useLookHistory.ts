@@ -1,20 +1,20 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import type { CostumeLook } from "@/lib/costume/catalog";
-import { sameLook } from "@/lib/costume/look";
+import type { AnyLook } from "@/lib/make/catalog";
+import { sameLook } from "@/lib/make/look";
 
 interface History {
-  past: CostumeLook[];
-  present: CostumeLook;
-  future: CostumeLook[];
+  past: AnyLook[];
+  present: AnyLook;
+  future: AnyLook[];
 }
 
-/** Undo/redo for costume edits. Consecutive identical looks are not recorded. */
-export function useLookHistory(initial: CostumeLook) {
+/** Undo/redo for look edits (either kind). Consecutive identical looks are not recorded. */
+export function useLookHistory(initial: AnyLook) {
   const [h, setH] = useState<History>({ past: [], present: initial, future: [] });
 
-  const set = useCallback((next: CostumeLook) => {
+  const set = useCallback((next: AnyLook) => {
     setH((cur) => (sameLook(cur.present, next) ? cur : { past: [...cur.past, cur.present].slice(-80), present: next, future: [] }));
   }, []);
 
@@ -32,8 +32,8 @@ export function useLookHistory(initial: CostumeLook) {
     });
   }, []);
 
-  /** Replace everything (new design arrived); history starts over. */
-  const replace = useCallback((look: CostumeLook) => setH({ past: [], present: look, future: [] }), []);
+  /** Replace everything (new design arrived, or the mode changed); history starts over. */
+  const replace = useCallback((look: AnyLook) => setH({ past: [], present: look, future: [] }), []);
 
   return { look: h.present, set, undo, redo, replace, canUndo: h.past.length > 0, canRedo: h.future.length > 0 };
 }

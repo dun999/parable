@@ -18,7 +18,7 @@ interface FieldShellProps {
 /** Label, hint, control and error, wired with aria-describedby by the controls below. */
 function FieldShell({ id, label, hint, error, className, children }: FieldShellProps) {
   return (
-    <div className={cn("flex min-w-0 flex-col", className)}>
+    <div className={cn("flex h-full min-w-0 flex-col", className)}>
       <label htmlFor={id} className="text-small font-medium text-ink">
         {label}
       </label>
@@ -27,7 +27,8 @@ function FieldShell({ id, label, hint, error, className, children }: FieldShellP
           {hint}
         </p>
       )}
-      <div className="mt-2">{children}</div>
+      {/* mt-auto: in a grid row, inputs line up even when one hint wraps */}
+      <div className="mt-auto pt-2">{children}</div>
       {error && (
         <p id={`${id}-error`} className="mt-1.5 text-caption text-danger" role="alert">
           {error}

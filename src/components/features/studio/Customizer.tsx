@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { type CSSProperties, useEffect, useId, useState } from "react";
 import { Check, Dices, Pipette, Redo2, RotateCcw, Undo2 } from "lucide-react";
 import { type AnyLook, NONE, anyPart, catalogFor } from "@/lib/make/catalog";
-import { GLOW_POTS, PAINT_POTS, PALETTES, colorWord } from "@/lib/make/colors";
+import { GLOW_POTS, PAINT_POTS, PALETTES, colorWord, nearColor } from "@/lib/make/colors";
 import { shuffleFor } from "@/lib/make/design";
 import type { MakeKind } from "@/lib/make/kind";
 import { sameLook, withColor, withPaletteIn, withPart } from "@/lib/make/look";
@@ -29,17 +29,34 @@ const CROP: Record<string, [number, number, number, number]> = {
   light: [40, 120, 320, 270],
 };
 
-function PartThumb({ id, slot, size, canvas }: { id: string; slot: string; size: number; canvas: { w: number; h: number } }) {
+/** A slot's crop of a part, sized in percentages so the thumbnail can be any width. */
+function PartThumb({ id, slot, canvas }: { id: string; slot: string; canvas: { w: number; h: number } }) {
   const [cx, cy, cw, ch] = CROP[slot] ?? [0, 0, canvas.w, canvas.h];
-  const k = size / Math.max(cw, ch);
-  const left = -cx * k + (size - cw * k) / 2;
-  const top = -cy * k + (size - ch * k) / 2;
+  const m = Math.max(cw, ch);
+  const pct = (v: number) => `${(v / m) * 100}%`;
   return (
-    <span className="relative block overflow-hidden" style={{ width: size, height: size }}>
+    <span className="relative block aspect-square w-full overflow-hidden">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/art/part/${id}.svg`} alt="" loading="lazy" decoding="async" draggable={false} className="absolute max-w-none" style={{ width: canvas.w * k, height: canvas.h * k, left, top }} />
+      <img
+        src={`/art/part/${id}.svg`}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        draggable={false}
+        className="absolute max-w-none"
+        style={{ width: pct(canvas.w), height: pct(canvas.h), left: pct((m - cw) / 2 - cx), top: pct((m - ch) / 2 - cy) }}
+      />
     </span>
   );
+}
+
+/**
+ * Columns for a wrapped swatch row so the rows come out even (9 + 8, not 15 + 2):
+ * at most 7 per row on the narrowest phones, 8 on phones, 15 from `sm` up.
+ */
+function evenColumns(n: number): CSSProperties {
+  const cols = (max: number) => Math.ceil(n / Math.ceil(n / max));
+  return { "--c7": cols(7), "--c8": cols(8), "--c15": cols(15) } as CSSProperties;
 }
 
 interface CustomizerProps {
@@ -93,8 +110,7 @@ export function Customizer({ kind = "costume", look, onChange, binColors = [], o
   const options = cat.partsForSlot(active);
   const colors = look.colors[active] ?? { main: "#888888", trim: "#444444" };
   const optional = cat.optionalSlots.includes(active);
-  const thumb = demo ? 76 : 88;
-  const bin = binColors.filter((c) => !PAINT_POTS.includes(c));
+  const bin = binColors.map((c) => c.toLowerCase());
   const changed = !!original && !sameLook(look, original);
 
   const figure = (
@@ -114,31 +130,49 @@ export function Customizer({ kind = "costume", look, onChange, binColors = [], o
   );
 
   const swatchRow = (role: "main" | "trim") => {
-    const value = colors[role];
+    const value = colors[role].toLowerCase();
     // a light's main colour is its glow: offer glow colours, not paint
     const glow = kind === "knickknack" && active === "light" && role === "main";
+    const pots = glow ? GLOW_POTS : PAINT_POTS;
+    // the bin's own colours come first and carry the bin marker, then the paint pots
     const fromBin = glow ? [] : bin;
-    const choices = [...fromBin, ...(glow ? GLOW_POTS : PAINT_POTS)];
+    const choices = [...fromBin, ...pots.filter((c) => !fromBin.some((b) => nearColor(b, c)))];
+    const custom = !choices.includes(value);
     return (
       <div>
         <p className="mb-1.5 flex items-baseline gap-2 text-small text-ink-body">
           <span className="font-medium text-ink">{role === "main" ? "Main" : "Trim"}</span>
           {def?.roles[role]}
         </p>
-        <div className="-ml-1 flex flex-wrap items-center" role="radiogroup" aria-label={`${cat.slotLabel[active]} ${role} colour`}>
+        <div
+          className="-ml-1 grid w-fit grid-cols-[repeat(var(--c7),2.5rem)] min-[360px]:grid-cols-[repeat(var(--c8),2.5rem)] sm:grid-cols-[repeat(var(--c15),2.5rem)]"
+          style={evenColumns(choices.length + 1)}
+          role="radiogroup"
+          aria-label={`${cat.slotLabel[active]} ${role} colour`}
+        >
           {choices.map((c, i) => (
             <Swatch
-              key={c + i}
+              key={c}
               color={c}
-              selected={value.toLowerCase() === c.toLowerCase()}
+              selected={value === c}
               fromBin={i < fromBin.length}
               label={`${i < fromBin.length ? "From your bin: " : ""}${colorWord(c)}`}
               onClick={() => onChange(withColor(look, active, role, c))}
             />
           ))}
-          <label className="relative grid h-10 w-10 cursor-pointer place-items-center rounded-full text-ink-body transition-colors hover:bg-ink/[0.07] hover:text-ink" title="Any colour">
-            <Pipette className="h-4 w-4" aria-hidden="true" />
-            <span className="sr-only">Pick any {role} colour</span>
+          {/* any colour: shows the picked colour, ringed, once it isn't one of the pots */}
+          <label className="group relative grid h-10 w-10 cursor-pointer place-items-center rounded-full text-ink-body hover:text-ink" title="Any colour">
+            <span
+              className={cn(
+                "grid h-7 w-7 place-items-center rounded-full border transition-colors duration-150",
+                custom ? "border-ink/25 ring-2 ring-ink ring-offset-2 ring-offset-ground" : "border-line-strong group-hover:bg-ink/[0.07]",
+              )}
+              style={custom ? { backgroundColor: value } : undefined}
+              aria-hidden="true"
+            >
+              {!custom && <Pipette className="h-3.5 w-3.5" />}
+            </span>
+            <span className="sr-only">{custom ? `Custom ${role} colour, ${colorWord(value)}. Pick another` : `Pick any ${role} colour`}</span>
             <input id={`${colorId}-${role}`} type="color" value={value} onChange={(e) => onChange(withColor(look, active, role, e.target.value))} className="absolute inset-0 cursor-pointer opacity-0" />
           </label>
         </div>
@@ -164,7 +198,7 @@ export function Customizer({ kind = "costume", look, onChange, binColors = [], o
   );
 
   const picker = (
-    <div className="mt-4 flex flex-wrap gap-2" onPointerLeave={() => setPeek(null)}>
+    <div className={cn("mt-4 grid grid-cols-4 gap-2", demo ? "sm:max-w-[25rem]" : "sm:max-w-[28rem]")} onPointerLeave={() => setPeek(null)}>
       {options.map((p) => {
         const on = p.id === current;
         return (
@@ -178,13 +212,12 @@ export function Customizer({ kind = "costume", look, onChange, binColors = [], o
             onBlur={() => setPeek(null)}
             onClick={() => { setPeek(null); onChange(withPart(look, active, p.id)); }}
             className={cn(
-              "group relative flex flex-col items-center rounded-lg border p-1.5 pb-2 transition-colors",
+              "group relative flex min-w-0 flex-col items-center rounded-lg border p-1 pb-2 transition-colors sm:p-1.5 sm:pb-2",
               on ? "border-ink bg-ink/[0.08]" : "border-line hover:border-ink/40 hover:bg-ink/[0.04]",
             )}
-            style={{ width: thumb + 16 }}
           >
-            <PartThumb id={p.id} slot={active} size={thumb} canvas={cat.canvas} />
-            <span className={cn("mt-1 line-clamp-2 text-center text-caption leading-tight", on ? "text-ink" : "text-ink-body")}>{p.name}</span>
+            <PartThumb id={p.id} slot={active} canvas={cat.canvas} />
+            <span className={cn("mt-1 line-clamp-3 text-center text-caption leading-tight sm:line-clamp-2", on ? "text-ink" : "text-ink-body")}>{p.name}</span>
             {on && (
               <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink text-ground" aria-hidden="true">
                 <Check className="h-3 w-3" strokeWidth={3} />
@@ -200,13 +233,12 @@ export function Customizer({ kind = "costume", look, onChange, binColors = [], o
           onPointerEnter={() => setPeek(null)}
           onClick={() => onChange(withPart(look, active, NONE))}
           className={cn(
-            "relative flex flex-col items-center justify-center rounded-lg border p-1.5 pb-2 text-caption transition-colors",
+            "relative flex min-w-0 flex-col items-center rounded-lg border p-1 pb-2 text-caption leading-tight transition-colors sm:p-1.5 sm:pb-2",
             current === NONE ? "border-ink bg-ink/[0.08] text-ink" : "border-line text-ink-body hover:border-ink/40",
           )}
-          style={{ width: thumb + 16 }}
         >
-          <span className="grid place-items-center text-h3-sm text-ink-muted" style={{ width: thumb, height: thumb }} aria-hidden="true">–</span>
-          Nothing
+          <span className="grid aspect-square w-full place-items-center text-h3-sm text-ink-muted" aria-hidden="true">–</span>
+          <span className="mt-1">Nothing</span>
           {current === NONE && (
             <span className="absolute right-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-full bg-ink text-ground" aria-hidden="true">
               <Check className="h-3 w-3" strokeWidth={3} />
