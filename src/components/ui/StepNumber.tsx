@@ -4,7 +4,8 @@ import { cn } from "@/lib/utils";
 export function StepNumber({ n, className }: { n: number; className?: string }) {
   return (
     <span
-      className={cn("nums inline-grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line-strong text-caption text-ink-body", className)}
+      // font-sans: the number often sits inside an IM Fell heading, and numbers are never set in Fell
+      className={cn("nums inline-grid h-7 w-7 shrink-0 place-items-center rounded-full border border-line-strong font-sans text-caption font-normal not-italic text-ink-body", className)}
       aria-hidden="true"
     >
       {n}

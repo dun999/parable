@@ -469,28 +469,30 @@ export function Studio() {
           <section aria-labelledby="step-who" className="lg:col-span-5 lg:pl-8">
             {kind === "costume" ? (
               <>
-                <StepHead n={2} id="step-who" title="Who's wearing it" sub="Measurements size every piece in the cutting list. Wishes steer the design." />
+                <StepHead n={2} id="step-who" title="Who's wearing it" sub="Measurements size every piece in the cutting list." />
                 <MeasureFields value={measurements} onChange={setMeasurements} />
               </>
             ) : (
               <>
-                <StepHead n={2} id="step-who" title="Where it's going" sub="The size sets every measurement in the cutting list. Wishes steer the design." />
+                <StepHead n={2} id="step-who" title="Where it's going" sub="The size sets every measurement in the cutting list." />
                 <SizeFields value={size} onChange={setSize} />
               </>
             )}
-            <div className="mt-8">
-              <WishField kind={kind} value={wishes[kind]} onChange={(v) => setWishes((w) => ({ ...w, [kind]: v }))} />
-            </div>
-            <div className="mt-8">
-              <Button onClick={() => void generate()} disabled={!canDesign}>
-                {phase === "drafting" ? "Drafting…" : draft?.source === "ai" && !draft.shared && draft.kind === kind ? "Design another" : `Design my ${label.one}`}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-              <p className="mt-3 text-caption text-ink-muted">
-                {materials.length ? "It takes about ten seconds. Three free designs before you need an account." : "Scan or add at least one material first."}
-              </p>
-            </div>
           </section>
+        </div>
+
+        {/* wishes and the button run under both steps, the full width of the page */}
+        <div className="mt-14 border-t border-line pt-8 lg:mt-12">
+          <WishField kind={kind} value={wishes[kind]} onChange={(v) => setWishes((w) => ({ ...w, [kind]: v }))} />
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <Button onClick={() => void generate()} disabled={!canDesign}>
+              {phase === "drafting" ? "Drafting…" : draft?.source === "ai" && !draft.shared && draft.kind === kind ? "Design another" : `Design my ${label.one}`}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+            <p className="text-caption text-ink-muted">
+              {materials.length ? "It takes about ten seconds. Three free designs before you need an account." : "Scan or add at least one material first."}
+            </p>
+          </div>
         </div>
       </Container>
 

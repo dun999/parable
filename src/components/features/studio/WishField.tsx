@@ -22,7 +22,7 @@ export function WishField({ kind, value, onChange }: { kind: MakeKind; value: st
 
   return (
     <div>
-      <TextAreaField id="wishes" label="Anything in mind?" value={value} onChange={(e) => onChange(e.target.value)} maxLength={300} rows={2} placeholder={PLACEHOLDER[kind]} />
+      <TextAreaField id="wishes" label="Anything in mind?" hint="Optional. Wishes steer the design: pick a few or write your own." value={value} onChange={(e) => onChange(e.target.value)} maxLength={300} rows={2} placeholder={PLACEHOLDER[kind]} />
       <div className="mt-3 flex flex-wrap gap-2">
         {WISHES[kind].map((w) => (
           <ChipButton key={w} pressed={has(w)} onClick={() => toggle(w)}>
